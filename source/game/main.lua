@@ -1101,6 +1101,7 @@ local function generate_map()
         structure = Save.structures[Save.structure_locations[keys[final_index]]]
         table.remove(keys, final_index)
 
+        -- if monsterside fits structure sides
         created_monsters = created_monsters + 1
 
     until created_monsters > monster_amount
