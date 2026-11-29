@@ -15,6 +15,7 @@ SMALLFONT = 0.0125
 BIGFONT = 0.02
 BANNERH = 0.045
 NORMAL_SIZE_AT_PX = 1689.6
+LINE_SIZE = 0.003
 
 --remember to fix sizes to current map size eg. CURRENT_MAP_SIZE(200)/MAP_SIZE
 MAX_WATER = 0.80
@@ -112,15 +113,6 @@ pieces = {
     {name="forest1", size_max = 5, size_min = 2},
     {name="forest2", size_max = 5, size_min = 2},
 }
--- Save the name into Tiles[] as well!!
-
-max_piece_size = 0
-for i=1, #pieces do
-    if pieces[i].size_max > max_piece_size then
-        max_piece_size = pieces[i].size_max
-    end
-end
-
 local function find_pieces_with_prefix(name)
     local node = {}
     for i=1, #pieces do
@@ -129,6 +121,12 @@ local function find_pieces_with_prefix(name)
         end
     end
     return node
+end
+MaxPieceSize = 0
+for i=1, #pieces do
+    if pieces[i].size_max > MaxPieceSize then
+        MaxPieceSize = pieces[i].size_max
+    end
 end
 
 HELP_TEXT = 'REPORTING BUGS\n\n\nPlease report bugs at\n1. Github issues at https://github.com/Skorpion1337/thousand-oaks/issues\n2. Shoutbox at https://tinyurl.com/1000oakz\n\n\nSOMETHING ABOUT CLUTTER\n\n\nLook at folder %APPDATA%/LOVE to save some space! \nThis folder is for starting directly from code.\n \n\nAnd look at folder %APPDATA%/gamename(eg. thousandoaks) or simply %APPDATA%/game. \nThis folder is for starting from the compiled executable.\n\n\nIn Linux look for these\n$XDG_DATA_HOME/love/ or ~/.local/share/love/\nlove may be replaced by gamename(eg. thousandoaks) or simply "game"\n\n\nIf you corrupt your settings and the game looks wonky, try deleting\nthe "options" file so it is regenerated to its default values.\n\n\nAND NOW FOR LICENSES\n\n\nAdditional licenses not mentioned in the license file in the game folder \nand folder love in the source distribution\n\n\nThis game\nby Skorpion1337\ntinyurl.com/1000oakz\nGPLv3\nhttps://www.gnu.org/licenses/gpl-3.0.html\n\n\n----Libraries----\n\n\nlume\nA collection of functions for Lua, geared towards game development.\nUsing it for serializing data before compression.\nhttps://github.com/rxi/lume\nMIT \n--\n-- lume\n--\n-- Copyright (c) 2020 rxi\n--\n-- Permission is hereby granted, free of charge, to any person obtaining a copy of\n-- this software and associated documentation files (the "Software"), to deal in\n-- the Software without restriction, including without limitation the rights to\n-- use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies\n-- of the Software, and to permit persons to whom the Software is furnished to do\n-- so, subject to the following conditions:\n--\n-- The above copyright notice and this permission notice shall be included in all\n-- copies or substantial portions of the Software.\n--\n-- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n-- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n-- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n-- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n-- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n-- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n-- SOFTWARE.\n--\n\n\n----Graphics----\n\n\nBackground love potion - graphics/potion.jpg\nhttps://en.wikipedia.org/wiki/File:Filtre_d%27Amour.jpg\nFrom user https://commons.wikimedia.org/wiki/User:Arnaud_25 - Arnaud_25\nCreative Commons Attribution-Share Alike 4.0 International\nhttps://creativecommons.org/licenses/by-sa/4.0/\n\n\nFrozen Lake winter terrain and water tiles - eg. graphics/terrain/1\nSome of them have been touched to fit different temperature states\nhttps://opengameart.org/content/frozen-lake-lpc\nFrom user https://opengameart.org/users/zapaper - Peter\nCredits to http://www.buko-studios.com/ Commissioned by PlayCraft: www.playcraftapp.com\nCC-BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\n\n\n16x16 Overworld Tiles used to create volcano - graphics/terrain/volcano.png\nAnd also mountain - terrain/mountain.png\nAnd also forest tiles - eg. graphics/terrain/1\nhttps://opengameart.org/content/16x16-overworld-tiles\nFrom user https://opengameart.org/users/sharm - Lanea Zimmerman\nCC-BY 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n\nWhispers of Avalon: Desert Tileset  - eg. graphics/terrain/6\nAlso touched to create more desert tiles\nhttps://opengameart.org/content/whispers-of-avalon-desert-tileset\nFrom user https://opengameart.org/users/leonard-pabin - Leonard pabin, Ali-G\nCC-BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\n\n\nWhispers of Avalon: Grassland Tileset - graphics/terrain/5/ground1.png\nhttps://opengameart.org/content/whispers-of-avalon-grassland-tileset\nFrom user https://opengameart.org/users/leonard-pabin - Leonard pabin\nCC-BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\n\n\n17 Grass Tiles - graphics/terrain/ various\nhttps://opengameart.org/content/17-grass-tiles\nFrom user https://opengameart.org/users/hawkadium - Hawkadium\nCC-BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\n\n\n32x32 (and 16x16) RPG Tiles--Forest and some Interior Tiles - graphics/ various forests\nhttps://opengameart.org/content/32x32-and-16x16-rpg-tiles-forest-and-some-interior-tiles\nStephen Challener and the Open Surge team ( http://opensnc.sourceforge.net), \nhosted by OpenGameArt.org\nhttps://opengameart.org/users/redshrike\nCC-BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\n\n\nRandom RPG Icons Part 1 - used as blood and sulfur icons for example\nhttps://opengameart.org/content/random-rpg-icons-part-1\nFrom user https://opengameart.org/users/horrorpen - HorrorPen\nCC-BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\n\n\nRPG Crafting Material Icons - used as leather and other resources\nhttps://opengameart.org/content/rpg-crafting-material-icons\nFrom user https://opengameart.org/users/bizmasterstudios - Michael Williams\nCC-BY 4.0\nhttps://creativecommons.org/licenses/by/4.0/'
@@ -232,6 +230,16 @@ local function get_noise_biased_from_keys(t, keys)
     local selected_key = keys[final_index]
 
     return selected_key, t[selected_key]
+end
+
+local function tiles_with_prefix(prefix)
+    tiles = {}
+    for i = 1, #Tiles do
+        if string.sub(Tiles[i].name,1,string.len(prefix)) == prefix then
+            tiles[#tiles+1] = i
+        end
+    end
+    return tiles
 end
 
 local function find_hoovered_button(x, y)
@@ -518,6 +526,11 @@ local function generate_planets()
     Save.PlanetsGenerated = true
 end
 
+local function newmine()
+    BuildingMine = true
+    BuiltFirst = true
+end
+
 local function newgame()
     local pressedbutton = love.window.showMessageBox("Remember to save map first", "Generating a new game formats the current one in memory. Want to continue?", {"OK", "No!", enterbutton = 2}, "warning", true)
     if pressedbutton == 1 then
@@ -732,16 +745,6 @@ local function calculate_property_ratio(name, planet)
     planet = planet or Save.PlanetChoice
 
    return (property_level(name, planet)-1)/(stat_max-1)
-end
-
-local function tiles_with_prefix(prefix)
-    tiles = {}
-    for i = 1, #Tiles do
-        if string.sub(Tiles[i].name,1,string.len(prefix)) == prefix then
-            tiles[#tiles+1] = i
-        end
-    end
-    return tiles
 end
 
 local function random_float(min, max)
@@ -1214,9 +1217,11 @@ refresh_state = function()
     Labels[5] ={}
 
     local gamebuttonw, gamebuttonh = translatexy(0.115, 0.03)
-    local wpadding, hpadding = translatexy(0,0.15)
-    Buttons[6] = {{size=2, text="Alchemy", x = 0, y = 0*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = newalchemy}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}}
+    local wpadding, hpadding = translatexy(0.13,0.15)
+    local _, barheight = translatexy(0.,0.05)
+    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}}
     Labels[6] ={}
+    FirstMineButton = Buttons[6][1]
 
     State.dialog_width, State.dialog_height = translatexy(0.5, 0.4)
     local button_width, button_height = translatexy(0.115, 0.03)
@@ -1420,6 +1425,12 @@ function love.load()
     for i = 1, stat_max do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/volcano1.png")
     end
+    Tiles[#Tiles+1]={i = #Tiles+1, name="mine1", obstacle = true}
+    for i = 1, stat_max do
+        Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/mine1.png")
+    end
+    MineSide = 3
+    MineTile = Tiles[tiles_with_prefix("mine")[1]][1]
 
     tree_resource_names = {"oak"}
     monster_resource_names = {"meat", "bone", "blood", "leather", "venom"}
@@ -1684,8 +1695,8 @@ function love.draw()
                 gfx.pop()
             end
         end
-        for x=math.max(1,Save.mapx-max_piece_size),Save.mapx+max_width do
-            for y=math.max(1, Save.mapy-max_piece_size),Save.mapy+max_height do
+        for x=math.max(1,Save.mapx-MaxPieceSize),Save.mapx+max_width do
+            for y=math.max(1, Save.mapy-MaxPieceSize),Save.mapy+max_height do
                 gfx.push()
                 local structure = nil
                 if Save.structure_locations[get_index(x, y, MAP_SIZE)] ~= nil then
@@ -1710,6 +1721,30 @@ function love.draw()
                     gfx.pop()
                 end
             end
+        end
+        if BuildingMine then
+            gfx.push()
+            local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2)
+            local ypos = math.floor(Currenty/ScreenWidth*max_height-MineSide/2)
+            check1 = xpos
+            check2 = ypos
+            local scale = ScreenWidth/MineTile:getWidth()*TILERATIO*MineSide
+            gfx.scale(scale, scale)
+            gfx.draw(MineTile, xpos*TILERATIO*ScreenWidth/scale, ypos*TILERATIO*ScreenWidth/scale)
+            gfx.pop()
+            gfx.push()
+            local original = love.graphics.getLineWidth()
+            local line_size,_ = translatexy(LINE_SIZE, 0)
+            love.graphics.setLineWidth(line_size)
+            local bounds = MaxPieceSize+1
+            love.graphics.line(
+                    (xpos-MaxPieceSize)*TILERATIO*ScreenWidth, (ypos-MaxPieceSize)*TILERATIO*ScreenWidth,
+                    (xpos+MineSide+MaxPieceSize)*TILERATIO*ScreenWidth, (ypos-MaxPieceSize)*TILERATIO*ScreenWidth,
+                    (xpos+MineSide+MaxPieceSize)*TILERATIO*ScreenWidth, (ypos+MineSide+MaxPieceSize)*TILERATIO*ScreenWidth,
+                    (xpos-MaxPieceSize)*TILERATIO*ScreenWidth, (ypos+MineSide+MaxPieceSize)*TILERATIO*ScreenWidth,
+                    (xpos-MaxPieceSize)*TILERATIO*ScreenWidth, (ypos-MaxPieceSize)*TILERATIO*ScreenWidth)
+            love.graphics.setLineWidth(original)
+            gfx.pop()
         end
         gfx.pop()
     elseif State.leaf == 7 then
