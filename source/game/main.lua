@@ -1087,7 +1087,7 @@ local function generate_map()
         keys[#keys + 1] = k
     end
 
-    RadiationLevel = 7 --property_level("Radiation")
+    Save.RadiationLevel = 7 --property_level("Radiation")
 
     local created_monsters = 0
     repeat
@@ -1113,7 +1113,7 @@ local function generate_map()
             local base = math.random(1, MonsterNumber)
             local noise = (math.random() - 0.5) * 0.4 -- Adds slight variation (-0.2 to +0.2)
             local monster_roll = math.max(1.0, math.min(3.0, base + noise))
-            local monster_tile = MonsterTiles[RadiationLevel][math.floor(monster_roll)]
+            local monster_tile = MonsterTiles[Save.RadiationLevel][math.floor(monster_roll)]
 
             -- Maximum limit for your grid
             local max_limit = structure.size - MonsterSide
@@ -1135,7 +1135,7 @@ local function generate_map()
 
     until created_monsters > monster_amount
 
-    TemperatureLevel = property_level("Temperature")
+    Save.TemperatureLevel = property_level("Temperature")
 end
 
 local function start_game()
@@ -1688,7 +1688,7 @@ function love.draw()
         for x=Save.mapx,Save.mapx+max_width do
             for y=Save.mapy,Save.mapy+max_height do
                 gfx.push()
-                local tile = Tiles[Save.map[get_index(x, y, MAP_SIZE)]][TemperatureLevel]
+                local tile = Tiles[Save.map[get_index(x, y, MAP_SIZE)]][Save.TemperatureLevel]
                 local scale = ScreenWidth/tile:getWidth()*TILERATIO
                 gfx.scale(scale, scale)
                 gfx.draw(tile, (x-Save.mapx)*ScreenWidth*TILERATIO/scale, (y-Save.mapy)*ScreenWidth*TILERATIO/scale)
@@ -1701,7 +1701,7 @@ function love.draw()
                 local structure = nil
                 if Save.structure_locations[get_index(x, y, MAP_SIZE)] ~= nil then
                     structure = Save.structures[Save.structure_locations[get_index(x, y, MAP_SIZE)]]
-                    local tile = Tiles[structure.tile][TemperatureLevel]
+                    local tile = Tiles[structure.tile][Save.TemperatureLevel]
                     local scale = ScreenWidth/tile:getWidth()*TILERATIO*structure.size
                     gfx.scale(scale, scale)
                     gfx.draw(tile,
@@ -1712,7 +1712,7 @@ function love.draw()
                 if structure ~= nil and structure.connected_monster ~= nil then
                     gfx.push()
                     local monster_tile = Save.structures[structure.connected_monster]
-                    local gfx_tile = MonsterTiles[RadiationLevel][monster_tile.power_level].tile
+                    local gfx_tile = MonsterTiles[Save.RadiationLevel][monster_tile.power_level].tile
                     local scale = ScreenWidth/gfx_tile:getWidth()*TILERATIO*monster_tile.size
                     gfx.scale(scale, scale)
                     gfx.draw(gfx_tile,
@@ -1726,8 +1726,6 @@ function love.draw()
             gfx.push()
             local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2)
             local ypos = math.floor(Currenty/ScreenWidth*max_height-MineSide/2)
-            check1 = xpos
-            check2 = ypos
             local scale = ScreenWidth/MineTile:getWidth()*TILERATIO*MineSide
             gfx.scale(scale, scale)
             gfx.draw(MineTile, xpos*TILERATIO*ScreenWidth/scale, ypos*TILERATIO*ScreenWidth/scale)
