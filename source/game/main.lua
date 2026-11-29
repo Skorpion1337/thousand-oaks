@@ -1485,7 +1485,8 @@ function love.load()
     MonsterSide = 2
     -- "meat", "bone", "blood", "leather", "venom"
     -- Radiation decides the type of monsters and biodiversity their amount
-    -- Apply mineral richness to mountains not trees, normal amounts at 4, this time (1-7)/7
+    -- current_size/mean_of_current_item_size*2resourcesfloat*MaxResources*mineralrichness is the amount of res for 2 metals
+    -- give trees less than max float of 1.0 oak resource to make them less rich than forests
 
     Hooveredx, Hooveredy = 0, 0
 
@@ -1503,6 +1504,18 @@ function love.mousepressed(x, y, button, istouch, presses)
                 Save.PlanetChoice = i
                 break
             end
+        end
+    elseif State.leaf == 6 then
+        if BuildingMine then
+            BuildingMine = nil
+            if not Save.mine_locations then
+                Save.mine_locations = {}
+            end
+            local max_width = ScreenWidth/(TILERATIO*ScreenWidth)+1
+            local max_height = ScreenHeight/(TILERATIO*ScreenHeight)+1
+            local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2)
+            local ypos = math.floor(Currenty/ScreenWidth*max_height-MineSide/2)
+            show_dialog("build_mine", {x=xpos,y=ypos})
         end
     end
 end
