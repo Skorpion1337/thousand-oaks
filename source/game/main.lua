@@ -309,6 +309,8 @@ local function show_dialog(type, params)
         local _, y = love.window.getDesktopDimensions()
         local max = y-ScreenHeight
         DialogPrompt.text = "Give the window Y position on the screen [0-"..max.."], please."
+    elseif type == "build_mine" then
+        DialogPrompt.text = "Give the name for this bold mining venture, please."
     end
     change_page(7, true)
 end
@@ -359,6 +361,11 @@ local function process_dialog()
             end
             ScreenY = number
             refresh_options_window()
+        end
+    elseif State.dialog_type == "build_mine" then
+        if DialogEntry.text ~= "" then
+            check1 = DialogEntry.text
+            Save.BuiltFirst = true
         end
     end
 end
@@ -527,8 +534,7 @@ local function generate_planets()
 end
 
 local function newmine()
-    BuildingMine = true
-    BuiltFirst = true
+    Save.BuildingMine = true
 end
 
 local function newgame()
@@ -1138,6 +1144,8 @@ local function generate_map()
     until created_monsters > monster_amount
 
     Save.TemperatureLevel = property_level("Temperature")
+    Save.BuiltFirst = false
+    Save.BuildingMine = false
 end
 
 local function start_game()
@@ -1506,8 +1514,8 @@ function love.mousepressed(x, y, button, istouch, presses)
             end
         end
     elseif State.leaf == 6 then
-        if BuildingMine then
-            BuildingMine = nil
+        if Save.BuildingMine then
+            Save.BuildingMine = nil
             if not Save.mine_locations then
                 Save.mine_locations = {}
             end
@@ -1524,6 +1532,8 @@ function love.mousereleased(x, y, button, istouch, presses)
     if button == 1 and State.hoover > 0 then
         if State.leaf == 3 or State.leaf == 4 then
             Buttons[State.leaf][State.hoover].call(State.hoover)
+        elseif State.leaf == 6 and Buttons[State.leaf][State.hoover] == FirstMineButton and Save.BuiltFirst == true then
+            local a = 0
         else
             Buttons[State.leaf][State.hoover].call()
         end
@@ -1737,7 +1747,7 @@ function love.draw()
                 end
             end
         end
-        if BuildingMine then
+        if Save.BuildingMine then
             gfx.push()
             local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2)
             local ypos = math.floor(Currenty/ScreenWidth*max_height-MineSide/2)
@@ -1782,28 +1792,34 @@ function love.draw()
 
     for i=1,#Buttons[State.leaf] do
         local button = Buttons[State.leaf][i]
-        local width, height
-        if button.size == 1 then
-            gfx.setFont(BigFont)
-            width = BigFont:getWidth(button.text)
-            height = BigFont:getHeight(button.text)
-        elseif button.size == 2 then
-            gfx.setFont(SmallFont)
-            width = SmallFont:getWidth(button.text)
-            height = SmallFont:getHeight(button.text)
+        local continue = true
+        if button == FirstMineButton and Save.BuiltFirst then
+            continue = false
         end
-        if State.hoover == i then
-            gfx.setColor(1, 1, 1, 1)
-            love.graphics.draw(State.button_bg_hover, State.button_bg_quad, button.x, button.y, math.rad(0), button.width, button.height, 0, 0)
-            gfx.setColor(BUTTONNORMALCOLOR)
-            gfx.rectangle("line", button.x, button.y, button.width, button.height)
-            gfx.print(button.text, button.x+button.width/2.0-width/2.0, button.y+button.height/2.0-height/2.0)
-        else
-            gfx.setColor(1, 1, 1, 1)
-            love.graphics.draw(State.button_bg, State.button_bg_quad, button.x, button.y, math.rad(0), button.width, button.height, 0, 0)
-            gfx.rectangle("line", button.x, button.y, button.width, button.height)
-            gfx.setColor(BUTTONHOOVERCOLOR)
-            gfx.print(button.text, button.x+button.width/2.0-width/2.0, button.y+button.height/2.0-height/2.0)
+        if continue then
+            local width, height
+            if button.size == 1 then
+                gfx.setFont(BigFont)
+                width = BigFont:getWidth(button.text)
+                height = BigFont:getHeight(button.text)
+            elseif button.size == 2 then
+                gfx.setFont(SmallFont)
+                width = SmallFont:getWidth(button.text)
+                height = SmallFont:getHeight(button.text)
+            end
+            if State.hoover == i then
+                gfx.setColor(1, 1, 1, 1)
+                love.graphics.draw(State.button_bg_hover, State.button_bg_quad, button.x, button.y, math.rad(0), button.width, button.height, 0, 0)
+                gfx.setColor(BUTTONNORMALCOLOR)
+                gfx.rectangle("line", button.x, button.y, button.width, button.height)
+                gfx.print(button.text, button.x+button.width/2.0-width/2.0, button.y+button.height/2.0-height/2.0)
+            else
+                gfx.setColor(1, 1, 1, 1)
+                love.graphics.draw(State.button_bg, State.button_bg_quad, button.x, button.y, math.rad(0), button.width, button.height, 0, 0)
+                gfx.rectangle("line", button.x, button.y, button.width, button.height)
+                gfx.setColor(BUTTONHOOVERCOLOR)
+                gfx.print(button.text, button.x+button.width/2.0-width/2.0, button.y+button.height/2.0-height/2.0)
+            end
         end
     end
 
