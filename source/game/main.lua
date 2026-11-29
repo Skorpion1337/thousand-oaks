@@ -933,6 +933,7 @@ local function generate_map()
             local mountain = {}
             local free
             local used = {}
+            local fits
             repeat
                 local noise
                 repeat
@@ -1005,6 +1006,7 @@ local function generate_map()
             local free
             local used = {}
             local piece
+            local fits
             repeat
                 local noise
                 repeat
