@@ -1084,6 +1084,8 @@ local function generate_map()
         keys[#keys + 1] = k
     end
 
+    RadiationLevel = 7 --property_level("Radiation")
+
     local created_monsters = 0
     repeat
         if #keys == 0 then break end
@@ -1098,16 +1100,39 @@ local function generate_map()
 
         local final_index = math.max(1, math.min(base_index + offset, #keys))
 
-        structure = Save.structures[Save.structure_locations[keys[final_index]]]
+        local structure = Save.structures[Save.structure_locations[keys[final_index]]]
         table.remove(keys, final_index)
 
         -- if monsterside fits structure sides
-        created_monsters = created_monsters + 1
+        if structure.size >= MonsterSide then
+            created_monsters = created_monsters + 1
+
+            local base = math.random(1, MonsterNumber)
+            local noise = (math.random() - 0.5) * 0.4 -- Adds slight variation (-0.2 to +0.2)
+            local monster_roll = math.max(1.0, math.min(3.0, base + noise))
+            local monster_tile = MonsterTiles[RadiationLevel][math.floor(monster_roll)]
+
+            -- Maximum limit for your grid
+            local max_limit = structure.size - MonsterSide
+            -- Pick a base position
+            local base_x = math.random(0, max_limit)
+            local base_y = math.random(0, max_limit)
+            -- Add integer noise (-1, 0, or +1 tile shift)
+            local noise_x = math.random(-1, 1)
+            local noise_y = math.random(-1, 1)
+            -- Calculate final position and clamp it so it never goes out of bounds
+            local posx = math.max(0, math.min(max_limit, base_x + noise_x))
+            local posy = math.max(0, math.min(max_limit, base_y + noise_y))
+            local monster = {power_level=monster_tile.i, posx=posx, posy=posy, size = MonsterSide}
+
+            local list_len = #Save.structures+1
+            structure.connected_monster = list_len
+            Save.structures[list_len] = monster
+        end
 
     until created_monsters > monster_amount
 
     TemperatureLevel = property_level("Temperature")
-    RadiationLevel = 7 --property_level("Radiation")
 end
 
 local function start_game()
@@ -1442,6 +1467,7 @@ function love.load()
             {i=3, name = "White Centaur", gfx.newImage("graphics/monsters/7/3.png"), resources={meat=0.333, bone=0.333, leather=0.333}}
         }
     }
+    MonsterNumber = 3
     MaxResources = 10
     MonsterSide = 2
     -- "meat", "bone", "blood", "leather", "venom"
