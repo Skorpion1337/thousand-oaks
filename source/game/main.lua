@@ -15,7 +15,7 @@ SMALLFONT = 0.0125
 BIGFONT = 0.02
 BANNERH = 0.045
 NORMAL_SIZE_AT_PX = 1689.6
-LINE_SIZE = 0.003
+LINE_SIZE = 0.005
 
 --remember to fix sizes to current map size eg. CURRENT_MAP_SIZE(200)/MAP_SIZE
 MAX_WATER = 0.80
@@ -1733,6 +1733,7 @@ function love.draw()
             gfx.draw(MineTile, xpos*TILERATIO*ScreenWidth/scale, ypos*TILERATIO*ScreenWidth/scale)
             gfx.pop()
             gfx.push()
+            gfx.setColor(1, 1, 1, 0.5)
             local original = love.graphics.getLineWidth()
             local line_size,_ = translatexy(LINE_SIZE, 0)
             love.graphics.setLineWidth(line_size)
