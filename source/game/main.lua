@@ -1447,24 +1447,24 @@ function love.load()
             {i=3, },
         },
         { -- rad level 4
-            {i=1, name = "Bat", gfx.newImage("graphics/monsters/4/1.png"), resources={blood=0.5, leather=0.5}},
+            {i=1, name = "Bat", tile = gfx.newImage("graphics/monsters/4/1.png"), resources={blood=0.5, leather=0.5}},
             {i=2, },
             {i=3, },
         },
         { -- rad level 5
-            {i=1, name = "Frost Biter", gfx.newImage("graphics/monsters/5/1.png"), resources={meat=0.5, bone=0.5}},
+            {i=1, name = "Frost Biter", tile = gfx.newImage("graphics/monsters/5/1.png"), resources={meat=0.5, bone=0.5}},
             {i=2, },
             {i=3, },
         },
         { -- rad level 6
-            {i=1, name = "Dead Priest", gfx.newImage("graphics/monsters/6/1.png"), resources={blood=0.8, bone=0.2}},
+            {i=1, name = "Dead Priest", tile = gfx.newImage("graphics/monsters/6/1.png"), resources={blood=0.8, bone=0.2}},
             {i=2, },
             {i=3, },
         },
         { -- rad level 7
-            {i=1, name = "Hell Goat", gfx.newImage("graphics/monsters/7/1.png"), resources={venom=1}},
-            {i=2, name = "Shadow", gfx.newImage("graphics/monsters/7/2.png"), resources={blood=1}},
-            {i=3, name = "White Centaur", gfx.newImage("graphics/monsters/7/3.png"), resources={meat=0.333, bone=0.333, leather=0.333}}
+            {i=1, name = "Hell Goat", tile = gfx.newImage("graphics/monsters/7/1.png"), resources={venom=1}},
+            {i=2, name = "Shadow", tile = gfx.newImage("graphics/monsters/7/2.png"), resources={blood=1}},
+            {i=3, name = "White Centaur", tile = gfx.newImage("graphics/monsters/7/3.png"), resources={meat=0.333, bone=0.333, leather=0.333}}
         }
     }
     MonsterNumber = 3
@@ -1687,8 +1687,9 @@ function love.draw()
         for x=math.max(1,Save.mapx-max_piece_size),Save.mapx+max_width do
             for y=math.max(1, Save.mapy-max_piece_size),Save.mapy+max_height do
                 gfx.push()
+                local structure = nil
                 if Save.structure_locations[get_index(x, y, MAP_SIZE)] ~= nil then
-                    local structure = Save.structures[Save.structure_locations[get_index(x, y, MAP_SIZE)]]
+                    structure = Save.structures[Save.structure_locations[get_index(x, y, MAP_SIZE)]]
                     local tile = Tiles[structure.tile][TemperatureLevel]
                     local scale = ScreenWidth/tile:getWidth()*TILERATIO*structure.size
                     gfx.scale(scale, scale)
@@ -1697,6 +1698,17 @@ function love.draw()
                             (y-Save.mapy)*ScreenWidth*TILERATIO/scale)
                 end
                 gfx.pop()
+                if structure ~= nil and structure.connected_monster ~= nil then
+                    gfx.push()
+                    local monster_tile = Save.structures[structure.connected_monster]
+                    local gfx_tile = MonsterTiles[RadiationLevel][monster_tile.power_level].tile
+                    local scale = ScreenWidth/gfx_tile:getWidth()*TILERATIO*monster_tile.size
+                    gfx.scale(scale, scale)
+                    gfx.draw(gfx_tile,
+                            (x-Save.mapx+monster_tile.posx)*ScreenWidth*TILERATIO/scale,
+                            (y-Save.mapy+monster_tile.posy)*ScreenWidth*TILERATIO/scale)
+                    gfx.pop()
+                end
             end
         end
         gfx.pop()
