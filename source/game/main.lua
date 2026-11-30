@@ -250,16 +250,19 @@ end
 
 local function generate_refresh_resources(mine)
     mine.refresh_resources = {}
-    for x=mine.x-MaxPieceSize,mine.x+mine.size do
-        for y=mine.y-MaxPieceSize, mine.y+mine.size do
+    for x=mine.x-MaxPieceSize,mine.x+mine.size+MaxPieceSize do
+        for y=mine.y-MaxPieceSize, mine.y+mine.size+MaxPieceSize do
             local current_position = Save.structure_locations[get_index(x,y,MAP_SIZE)]
             if current_position then
                 local structure = Save.structures[current_position]
-                if structure.connected_monster then
-                    local monster = Save.structures[structure.connected_monster]
-                    local monster_tile =  MonsterTiles[Save.RadiationLevel][monster.power_level]
-                    for material, amount in pairs(monster_tile.resources) do
-                        mine.refresh_resources[material] = (mine.refresh_resources[material] or 0) + amount*MaxResources
+                if structure.x+structure.size <= mine.x+mine.size+MaxPieceSize
+                    and structure.y+structure.size <= mine.y+mine.size+MaxPieceSize then
+                    if structure.connected_monster then
+                        local monster = Save.structures[structure.connected_monster]
+                        local monster_tile =  MonsterTiles[Save.RadiationLevel][monster.power_level]
+                        for material, amount in pairs(monster_tile.resources) do
+                            mine.refresh_resources[material] = (mine.refresh_resources[material] or 0) + amount*MaxResources
+                        end
                     end
                 end
             end
