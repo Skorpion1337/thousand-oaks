@@ -360,6 +360,8 @@ local function process_dialog()
         if DialogEntry.text ~= "" then
             local mine = {}
             mine.name = DialogEntry.text
+            mine.size = MineSide
+
             local minex = Save.mapx+State.dialog_param.x
             local miney = Save.mapy+State.dialog_param.y
 
@@ -1549,13 +1551,35 @@ function love.mousereleased(x, y, button, istouch, presses)
                 end
             end
             for x=Save.mapx, Save.mapx+max_width do
-                for x=Save.mapy, Save.mapy+max_height do
+                for y=Save.mapy, Save.mapy+max_height do
                     if Save.structure_locations[get_index(x,y,MAP_SIZE)] then
-                        local structure = SAve.structures[Save.structure_locations[get_index(x,y,MAP_SIZE)]]
-                        for i=0, structure.size do
-                            for j=0, structure.size do
-                                if true then
-                                    
+                        local structure = Save.structures[Save.structure_locations[get_index(x,y,MAP_SIZE)]]
+                        for i=0, structure.size-1 do
+                            for j=0, structure.size-1 do
+                                for minei=0, MineSide-1 do
+                                    for minej=0, MineSide-1 do
+                                        if minex+minei == x+i and miney+minej == y+j then
+                                            no_obstacles = nil
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            for x=Save.mapx, Save.mapx+max_width do
+                for y=Save.mapy, Save.mapy+max_height do
+                    if Save.mine_locations[get_index(x,y,MAP_SIZE)] then
+                        local structure = Save.structures[Save.mine_locations[get_index(x,y,MAP_SIZE)]]
+                        for i=0, structure.size-1 do
+                            for j=0, structure.size-1 do
+                                for minei=0, MineSide-1 do
+                                    for minej=0, MineSide-1 do
+                                        if minex+minei == x+i and miney+minej == y+j then
+                                            no_obstacles = nil
+                                        end
+                                    end
                                 end
                             end
                         end
