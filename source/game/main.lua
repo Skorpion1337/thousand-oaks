@@ -259,7 +259,7 @@ local function generate_refresh_resources(mine)
                 if structure.x+structure.size <= mine.x+mine.size+MaxPieceSize
                     and structure.y+structure.size <= mine.y+mine.size+MaxPieceSize then
                     for material, amount in pairs(structure.refresh_resources) do
-                        mine.refresh_resources[material] = amount
+                        mine.refresh_resources[material] = (mine.refresh_resources[material] or 0) + amount
                         mine.log = mine.log..structure.name.." gave "..string.format("%.3g", amount).." "..material.."\n"
                     end
                     if structure.connected_monster then
