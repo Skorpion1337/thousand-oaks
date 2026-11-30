@@ -1220,7 +1220,7 @@ local function end_dialog(accepted)
     if not ignore_return_from_dialog then
         change_page(State.dialog_leaf, true)
     end
-    ignore_return_from_dialog = false
+    ignore_return_from_dialog = nil
     if accepted then -- construct State.dialog_build[#State.dialog_build+1] until do it all from it at the last nest or use the values in it between these calls
         if State.dialog_type == "first_nest" then
             show_dialog("second_nest")
@@ -1374,6 +1374,8 @@ function love.keypressed(key)
             if byteoffset then
                 DialogEntry.text = string.sub(DialogEntry.text, 1, byteoffset - 1)
             end
+        elseif key == "return" then
+            dialog_accept()
         end
     end
 end
