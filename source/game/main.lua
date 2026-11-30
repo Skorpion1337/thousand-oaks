@@ -421,6 +421,12 @@ local function process_dialog()
         local args = split(DialogEntry.text)
         if args[1] == "quit" then
             quitmessage()
+        elseif args[1] == "m" then
+            ignore_return_from_dialog = true
+            change_page(2)
+            generate_planets()
+            start_game()
+            newmine()
         end
     end
 end
@@ -428,7 +434,10 @@ end
 local function end_dialog(accepted)
     State.dialog_type = nil
     State.dialog_param = nil
-    change_page(State.dialog_leaf, true)
+    if not ignore_return_from_dialog then
+        change_page(State.dialog_leaf, true)
+    end
+    ignore_return_from_dialog = false
     if accepted then -- construct State.dialog_build[#State.dialog_build+1] until do it all from it at the last nest or use the values in it between these calls
         if State.dialog_type == "first_nest" then
             show_dialog("second_nest")
