@@ -211,26 +211,20 @@ local function concatLists(...)
     return result
 end
 
-local function get_noise_biased_from_keys(t, keys)
-    local num_keys = #keys
-    if num_keys == 0 then
-        return nil, nil
-    end
-
-    local base_index = math.random(1, num_keys)
-
-    local offset = 0
-    if math.noise then
-        -- Note: passing a random base_index to math.noise makes it act like random numbers.
-        -- If you want true smooth noise wandering, use a persistent counter/time variable instead!
-        offset = math.floor(math.noise(base_index) * 3)
-    end
-
-    local final_index = math.max(1, math.min(base_index + offset, num_keys))
-    local selected_key = keys[final_index]
-
-    return selected_key, t[selected_key]
+local function get_index(x, y, width)
+    return (y - 1) * width + x
 end
+
+local function has_value(tab, val)
+    for _, value in ipairs(tab) do
+        if value == val then
+            return true
+        end
+    end
+
+    return false
+end
+
 
 local function tiles_with_prefix(prefix)
     tiles = {}
@@ -364,8 +358,15 @@ local function process_dialog()
         end
     elseif State.dialog_type == "build_mine" then
         if DialogEntry.text ~= "" then
-            check1 = DialogEntry.text
+            local mine = {}
+            mine.name = DialogEntry.text
+            local minex = Save.mapx+State.dialog_param.x
+            local miney = Save.mapy+State.dialog_param.y
+
+            Save.mine_locations[get_index(minex, miney, MAP_SIZE)] = #Save.structures+1
+            Save.structures[#Save.structures+1] = mine
             Save.BuiltFirst = true
+            Save.BuildingMine = nil
         end
     end
 end
@@ -374,7 +375,7 @@ local function end_dialog(accepted)
     State.dialog_type = nil
     State.dialog_param = nil
     change_page(State.dialog_leaf, true)
-    if accepted then -- construct State.dialog_build[#State.dialog_build+1] until do it all from it at the last nest
+    if accepted then -- construct State.dialog_build[#State.dialog_build+1] until do it all from it at the last nest or use the values in it between these calls
         if State.dialog_type == "first_nest" then
             show_dialog("second_nest")
         end
@@ -609,16 +610,6 @@ local function load_n(n)
     end
 end
 
-local function has_value (tab, val)
-    for _, value in ipairs(tab) do
-        if value == val then
-            return true
-        end
-    end
-
-    return false
-end
-
 local function translatexy(x1, y1)
     x1 = x1*ScreenWidth
     y1 = y1*ScreenHeight
@@ -760,10 +751,6 @@ end
 
 local function random_float(min, max)
     return min + math.random() * (max - min)
-end
-
-local function get_index(x, y, width)
-    return (y - 1) * width + x
 end
 
 local function mean_value(list_of_values)
@@ -1151,6 +1138,7 @@ local function generate_map()
     Save.TemperatureLevel = property_level("Temperature")
     Save.BuiltFirst = false
     Save.BuildingMine = false
+    Save.mine_locations = {}
 end
 
 local function start_game()
@@ -1518,18 +1506,6 @@ function love.mousepressed(x, y, button, istouch, presses)
                 break
             end
         end
-    elseif State.leaf == 6 then
-        if Save.BuildingMine then
-            Save.BuildingMine = nil
-            if not Save.mine_locations then
-                Save.mine_locations = {}
-            end
-            local max_width = ScreenWidth/(TILERATIO*ScreenWidth)+1
-            local max_height = ScreenHeight/(TILERATIO*ScreenHeight)+1
-            local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2)
-            local ypos = math.floor(Currenty/ScreenWidth*max_height-MineSide/2)
-            show_dialog("build_mine", {x=xpos,y=ypos})
-        end
     end
 end
 
@@ -1554,7 +1530,44 @@ function love.mousereleased(x, y, button, istouch, presses)
         else
             love.window.minimize()
         end
-    else
+    elseif State.leaf == 6 then
+        if Save.BuildingMine then
+            local max_width = ScreenWidth/(TILERATIO*ScreenWidth)+1
+            local max_height = ScreenHeight/(TILERATIO*ScreenHeight)+1
+            local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2)
+            local ypos = math.floor(Currenty/ScreenWidth*max_height-MineSide/2)
+            local minex = Save.mapx+xpos
+            local miney = Save.mapy+ypos
+
+            local water_tiles = tiles_with_prefix("water")
+            local no_obstacles = true
+            for x=minex, minex+MineSide-1 do
+                for y=miney, miney+MineSide-1 do
+                    if has_value(water_tiles, Save.map[get_index(x, y, MAP_SIZE)]) then
+                        no_obstacles = nil
+                    end
+                end
+            end
+            for x=Save.mapx, Save.mapx+max_width do
+                for x=Save.mapy, Save.mapy+max_height do
+                    if Save.structure_locations[get_index(x,y,MAP_SIZE)] then
+                        local structure = SAve.structures[Save.structure_locations[get_index(x,y,MAP_SIZE)]]
+                        for i=0, structure.size do
+                            for j=0, structure.size do
+                                if true then
+                                    
+                                end
+                            end
+                        end
+                    end
+                end
+            end
+            if not no_obstacles then
+                love.window.showMessageBox("Cannot build here", "Obstacle in the way", {"OK"}, "error", true)
+            else
+                show_dialog("build_mine", {x=xpos,y=ypos})
+            end
+        end
         State.hoover = 0
         find_hoovered_button(x, y)
     end
@@ -1748,6 +1761,28 @@ function love.draw()
                     gfx.draw(gfx_tile,
                             (x-Save.mapx+monster_tile.posx)*ScreenWidth*TILERATIO/scale,
                             (y-Save.mapy+monster_tile.posy)*ScreenWidth*TILERATIO/scale)
+                    gfx.pop()
+                end
+            end
+        end
+        local scale = ScreenWidth/MineTile:getWidth()*TILERATIO*MineSide
+        gfx.setFont(SmallFont)
+        for x=math.max(1,Save.mapx-MaxPieceSize),Save.mapx+max_width do
+            for y=math.max(1, Save.mapy-MaxPieceSize),Save.mapy+max_height do
+                local mine_loc = Save.mine_locations[get_index(x,y,MAP_SIZE)]
+                if mine_loc ~= nil then
+                    gfx.push()
+                    gfx.scale(scale, scale)
+                    gfx.draw(MineTile, (x-Save.mapx)*TILERATIO*ScreenWidth/scale, (y-Save.mapy)*TILERATIO*ScreenWidth/scale)
+                    gfx.pop()
+                    gfx.push()
+                    gfx.setColor(0.56, 0.0, 1.0, 1)
+                    local xloc = (x-Save.mapx)*TILERATIO*ScreenWidth+MineTile:getWidth()*scale/2-SmallFont:getWidth(Save.structures[mine_loc].name)/2
+                    local yloc = (y-Save.mapy)*TILERATIO*ScreenWidth-SmallFont:getHeight(Save.structures[mine_loc].name)
+                    gfx.print(Save.structures[mine_loc].name, xloc, yloc)
+                    gfx.setColor(0, 0, 0, 0.8)
+                    local pad,_ = translatexy(0.0005, 0)
+                    gfx.print(Save.structures[mine_loc].name, xloc+pad, yloc+pad)
                     gfx.pop()
                 end
             end
