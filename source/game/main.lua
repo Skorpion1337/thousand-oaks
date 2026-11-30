@@ -304,6 +304,12 @@ local function change_page(n, ignore_old_leaf)
     find_hoovered_button(Currentx, Currenty)
 end
 
+local function continuegame()
+    if Save.Loaded == true then
+        change_page(6)
+    end
+end
+
 local function save_n(n)
     savefile(n)
     Buttons[3][n].text = DialogEntry.text
@@ -314,6 +320,24 @@ local function save_n(n)
     end
     love.filesystem.write(SAVENAMEFILE, lume.serialize(names))
     debugbox("Saved slot "..n.."!")
+end
+
+local function load_n(n)
+    if love.filesystem.getInfo(SAVEFILE..n) == nil then
+        debugbox("Unloaded Save File")
+    else
+        local pressedbutton = love.window.showMessageBox("Lose all data when loading", "Loading a game formats the current memory. Want to continue?", {"OK", "No!", enterbutton = 2}, "warning", true)
+        if pressedbutton == 1 then
+            load_file(n)
+            if Save.map ~= nil then
+                Save.MapGenerated = true
+                Save.Loaded = true
+                continuegame()
+            else
+                change_page(2)
+            end
+        end
+    end
 end
 
 local function set_screen_dimension()
@@ -327,15 +351,6 @@ end
 
 local function save_game()
     change_page(3)
-end
-
-local function save_file(i)
-    if Save.PlanetsGenerated == true then
-        local pressedbutton = love.window.showMessageBox("Want to save slot "..i.."?", "Old data will be lost.", {"OK", "No!", enterbutton = 2}, "warning", true)
-        if pressedbutton == 1 then
-            show_dialog("save", {number=i})
-        end
-    end
 end
 
 -- Encapsulate data and functions inside a single table
@@ -489,12 +504,6 @@ local function loadgame()
     change_page(4)
 end
 
-local function continuegame()
-    if Save.Loaded == true then
-        change_page(6)
-    end
-end
-
 local function explode(inputstr, sep)
     sep=sep or '%s'
     local t={}
@@ -524,24 +533,6 @@ end
 
 local function quitgame()
     quitmessage()
-end
-
-local function load_n(n)
-    if love.filesystem.getInfo(SAVEFILE..n) == nil then
-        debugbox("Unloaded Save File")
-    else
-        local pressedbutton = love.window.showMessageBox("Lose all data when loading", "Loading a game formats the current memory. Want to continue?", {"OK", "No!", enterbutton = 2}, "warning", true)
-        if pressedbutton == 1 then
-            load_file(n)
-            if Save.map ~= nil then
-                Save.MapGenerated = true
-                Save.Loaded = true
-                continuegame()
-            else
-                change_page(2)
-            end
-        end
-    end
 end
 
 local function translatexy(x1, y1)
@@ -577,58 +568,6 @@ local function count_map_items(item_number)
         end
     end
     return count
-end
-
-local function reset_options()
-    DEFSCREENSPACE = 88
-    set_screen_dimension()
-    local x, y = love.window.getDesktopDimensions()
-    ScreenX = (x-ScreenWidth)/2
-    ScreenY = (y-ScreenHeight)/2
-end
-
-local function save_options()
-    love.filesystem.write(OPTIONSFILE, tostring(DEFSCREENSPACE)..DELIMITER..tostring(ScreenX)..DELIMITER..tostring(ScreenY))
-end
-
-local function load_option_values()
-    local contents, _ = love.filesystem.read(OPTIONSFILE)
-    contents = split(contents, DELIMITER)
-    DEFSCREENSPACE = tonumber(contents[1])
-    set_screen_dimension()
-    ScreenX = tonumber(contents[2])
-    ScreenY = tonumber(contents[3])
-end
-
-local function set_options()
-    set_screen_dimension()
-    refresh_state()
-end
-
-local function load_options()
-    if love.filesystem.getInfo(OPTIONSFILE) == nil then
-        reset_options()
-        save_options()
-    else
-        load_option_values()
-    end
-    set_options()
-end
-
-local function open_options_page()
-    local words = split(WindowScaleButton.text, " ")
-    words[4] = tostring(DEFSCREENSPACE)
-    WindowScaleButton.text = table.concat(words," ")
-
-    words = split(WindowXButton.text, " ")
-    words[4] = tostring(ScreenX)
-    WindowXButton.text = table.concat(words," ")
-
-    words = split(WindowYButton.text, " ")
-    words[4] = tostring(ScreenY)
-    WindowYButton.text = table.concat(words," ")
-
-    change_page(8)
 end
 
 local function calculate_property_ratio(name, planet)
@@ -1056,6 +995,64 @@ local function generate_map()
     Save.mine_locations = {}
 end
 
+local function calculate_planet_pos(i, x, y, scale)
+    posx = (Buttons[2][1].width/scale+Save.planets[i].x*(ScreenWidth/scale-Buttons[2][1].width/scale-x))/ScreenWidth
+    posy = (Save.planets[i].y*(ScreenHeight/scale-y))/ScreenHeight
+    return posx, posy
+end
+
+local function reset_options()
+    DEFSCREENSPACE = 88
+    set_screen_dimension()
+    local x, y = love.window.getDesktopDimensions()
+    ScreenX = (x-ScreenWidth)/2
+    ScreenY = (y-ScreenHeight)/2
+end
+
+local function save_options()
+    love.filesystem.write(OPTIONSFILE, tostring(DEFSCREENSPACE)..DELIMITER..tostring(ScreenX)..DELIMITER..tostring(ScreenY))
+end
+
+local function load_option_values()
+    local contents, _ = love.filesystem.read(OPTIONSFILE)
+    contents = split(contents, DELIMITER)
+    DEFSCREENSPACE = tonumber(contents[1])
+    set_screen_dimension()
+    ScreenX = tonumber(contents[2])
+    ScreenY = tonumber(contents[3])
+end
+
+local function set_options()
+    set_screen_dimension()
+    refresh_state()
+end
+
+local function load_options()
+    if love.filesystem.getInfo(OPTIONSFILE) == nil then
+        reset_options()
+        save_options()
+    else
+        load_option_values()
+    end
+    set_options()
+end
+
+local function open_options_page()
+    local words = split(WindowScaleButton.text, " ")
+    words[4] = tostring(DEFSCREENSPACE)
+    WindowScaleButton.text = table.concat(words," ")
+
+    words = split(WindowXButton.text, " ")
+    words[4] = tostring(ScreenX)
+    WindowXButton.text = table.concat(words," ")
+
+    words = split(WindowYButton.text, " ")
+    words[4] = tostring(ScreenY)
+    WindowYButton.text = table.concat(words," ")
+
+    change_page(8)
+end
+
 local function start_game()
     if Save.PlanetsGenerated == true then
         generate_map()
@@ -1063,12 +1060,6 @@ local function start_game()
         Save.Loaded = true
         continuegame()
     end
-end
-
-local function calculate_planet_pos(i, x, y, scale)
-    posx = (Buttons[2][1].width/scale+Save.planets[i].x*(ScreenWidth/scale-Buttons[2][1].width/scale-x))/ScreenWidth
-    posy = (Save.planets[i].y*(ScreenHeight/scale-y))/ScreenHeight
-    return posx, posy
 end
 
 local function show_dialog(type, params)
@@ -1235,6 +1226,15 @@ end
 local function menu_change_window_y()
     show_dialog("change_window_y")
 
+end
+
+local function save_file(i)
+    if Save.PlanetsGenerated == true then
+        local pressedbutton = love.window.showMessageBox("Want to save slot "..i.."?", "Old data will be lost.", {"OK", "No!", enterbutton = 2}, "warning", true)
+        if pressedbutton == 1 then
+            show_dialog("save", {number=i})
+        end
+    end
 end
 
 refresh_state = function()
