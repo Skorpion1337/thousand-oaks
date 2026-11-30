@@ -325,135 +325,6 @@ local function set_screen_dimension()
     end
 end
 
-local function show_dialog(type, params)
-    State.dialog_type = type
-    State.dialog_param = params
-    if type == "save" then
-        DialogPrompt.text = "Give the save name, please."
-    elseif type == "change_window_scale" then
-        DialogPrompt.text = "Give the window scale percentage from the screen ["..MINIMUM_SCREEN_SCALE.."-100], please."
-    elseif type == "change_window_x" then
-        local x, _ = love.window.getDesktopDimensions()
-        local max = x-ScreenWidth
-        DialogPrompt.text = "Give the window X position on the screen [0-"..max.."], please."
-    elseif type == "change_window_y" then
-        local _, y = love.window.getDesktopDimensions()
-        local max = y-ScreenHeight
-        DialogPrompt.text = "Give the window Y position on the screen [0-"..max.."], please."
-    elseif type == "build_mine" then
-        DialogPrompt.text = "Give the name for this bold mining venture, please."
-    elseif type == "admin_tools" then
-        DialogPrompt.text = "Give an admin command, please."
-    end
-    change_page(7, true)
-end
-
-local function process_dialog()
-    if State.dialog_type == "save" then
-        save_n(State.dialog_param.number)
-    elseif State.dialog_type == "change_window_scale" then
-        local number = tonumber(DialogEntry.text)
-        if type(number) == "number" then
-            if number < MINIMUM_SCREEN_SCALE then
-                number = MINIMUM_SCREEN_SCALE
-            elseif number > 100 then
-                number = 100
-            end
-            DEFSCREENSPACE = number
-
-            set_screen_dimension()
-            local x, y = love.window.getDesktopDimensions()
-            if x-ScreenWidth < ScreenX then
-                ScreenX = x-ScreenWidth
-            end
-            if y-ScreenHeight < ScreenY then
-                ScreenY = y-ScreenHeight
-            end
-            refresh_options_window()
-        end
-    elseif State.dialog_type == "change_window_x" then
-        local number = tonumber(DialogEntry.text)
-        if type(number) == "number" then
-            local x, _ = love.window.getDesktopDimensions()
-            if number < 0 then
-                number = 0
-            elseif number > x-ScreenWidth then
-                number = x-ScreenWidth
-            end
-            ScreenX = number
-            refresh_options_window()
-        end
-    elseif State.dialog_type == "change_window_y" then
-        local number = tonumber(DialogEntry.text)
-        if type(number) == "number" then
-            local _, y = love.window.getDesktopDimensions()
-            if number < 0 then
-                number = 0
-            elseif number > y-ScreenHeight then
-                number = y-ScreenHeight
-            end
-            ScreenY = number
-            refresh_options_window()
-        end
-    elseif State.dialog_type == "build_mine" then
-        if DialogEntry.text ~= "" then
-            local mine = {}
-            mine.name = DialogEntry.text
-            mine.size = MineSide
-
-            local minex = Save.mapx+State.dialog_param.x
-            local miney = Save.mapy+State.dialog_param.y
-
-            mine.x = minex
-            mine.y = miney
-
-            --anyway
-            if not mine.resources then mine.resources = {} end
-
-            generate_refresh_resources(mine)
-
-            Save.mine_locations[get_index(minex, miney, MAP_SIZE)] = #Save.structures+1
-            Save.structures[#Save.structures+1] = mine
-            Save.BuiltFirst = true
-            Save.BuildingMine = nil
-        end
-    elseif State.dialog_type == "admin_tools" then
-        local args = split(DialogEntry.text)
-        if args[1] == "quit" then
-            quitmessage()
-        elseif args[1] == "m" then
-            ignore_return_from_dialog = true
-            change_page(2)
-            generate_planets()
-            start_game()
-            newmine()
-        end
-    end
-end
-
-local function end_dialog(accepted)
-    State.dialog_type = nil
-    State.dialog_param = nil
-    if not ignore_return_from_dialog then
-        change_page(State.dialog_leaf, true)
-    end
-    ignore_return_from_dialog = false
-    if accepted then -- construct State.dialog_build[#State.dialog_build+1] until do it all from it at the last nest or use the values in it between these calls
-        if State.dialog_type == "first_nest" then
-            show_dialog("second_nest")
-        end
-    end
-end
-
-local function dialog_accept()
-    process_dialog()
-    end_dialog(true)
-end
-
-local function dialog_cancel()
-    end_dialog()
-end
-
 local function save_game()
     change_page(3)
 end
@@ -1235,6 +1106,135 @@ local function calculate_planet_pos(i, x, y, scale)
     posx = (Buttons[2][1].width/scale+Save.planets[i].x*(ScreenWidth/scale-Buttons[2][1].width/scale-x))/ScreenWidth
     posy = (Save.planets[i].y*(ScreenHeight/scale-y))/ScreenHeight
     return posx, posy
+end
+
+local function show_dialog(type, params)
+    State.dialog_type = type
+    State.dialog_param = params
+    if type == "save" then
+        DialogPrompt.text = "Give the save name, please."
+    elseif type == "change_window_scale" then
+        DialogPrompt.text = "Give the window scale percentage from the screen ["..MINIMUM_SCREEN_SCALE.."-100], please."
+    elseif type == "change_window_x" then
+        local x, _ = love.window.getDesktopDimensions()
+        local max = x-ScreenWidth
+        DialogPrompt.text = "Give the window X position on the screen [0-"..max.."], please."
+    elseif type == "change_window_y" then
+        local _, y = love.window.getDesktopDimensions()
+        local max = y-ScreenHeight
+        DialogPrompt.text = "Give the window Y position on the screen [0-"..max.."], please."
+    elseif type == "build_mine" then
+        DialogPrompt.text = "Give the name for this bold mining venture, please."
+    elseif type == "admin_tools" then
+        DialogPrompt.text = "Give an admin command, please."
+    end
+    change_page(7, true)
+end
+
+local function process_dialog()
+    if State.dialog_type == "save" then
+        save_n(State.dialog_param.number)
+    elseif State.dialog_type == "change_window_scale" then
+        local number = tonumber(DialogEntry.text)
+        if type(number) == "number" then
+            if number < MINIMUM_SCREEN_SCALE then
+                number = MINIMUM_SCREEN_SCALE
+            elseif number > 100 then
+                number = 100
+            end
+            DEFSCREENSPACE = number
+
+            set_screen_dimension()
+            local x, y = love.window.getDesktopDimensions()
+            if x-ScreenWidth < ScreenX then
+                ScreenX = x-ScreenWidth
+            end
+            if y-ScreenHeight < ScreenY then
+                ScreenY = y-ScreenHeight
+            end
+            refresh_options_window()
+        end
+    elseif State.dialog_type == "change_window_x" then
+        local number = tonumber(DialogEntry.text)
+        if type(number) == "number" then
+            local x, _ = love.window.getDesktopDimensions()
+            if number < 0 then
+                number = 0
+            elseif number > x-ScreenWidth then
+                number = x-ScreenWidth
+            end
+            ScreenX = number
+            refresh_options_window()
+        end
+    elseif State.dialog_type == "change_window_y" then
+        local number = tonumber(DialogEntry.text)
+        if type(number) == "number" then
+            local _, y = love.window.getDesktopDimensions()
+            if number < 0 then
+                number = 0
+            elseif number > y-ScreenHeight then
+                number = y-ScreenHeight
+            end
+            ScreenY = number
+            refresh_options_window()
+        end
+    elseif State.dialog_type == "build_mine" then
+        if DialogEntry.text ~= "" then
+            local mine = {}
+            mine.name = DialogEntry.text
+            mine.size = MineSide
+
+            local minex = Save.mapx+State.dialog_param.x
+            local miney = Save.mapy+State.dialog_param.y
+
+            mine.x = minex
+            mine.y = miney
+
+            --anyway
+            if not mine.resources then mine.resources = {} end
+
+            generate_refresh_resources(mine)
+
+            Save.mine_locations[get_index(minex, miney, MAP_SIZE)] = #Save.structures+1
+            Save.structures[#Save.structures+1] = mine
+            Save.BuiltFirst = true
+            Save.BuildingMine = nil
+        end
+    elseif State.dialog_type == "admin_tools" then
+        local args = split(DialogEntry.text)
+        if args[1] == "quit" then
+            quitmessage()
+        elseif args[1] == "m" then
+            ignore_return_from_dialog = true
+            change_page(2)
+            generate_planets()
+            start_game()
+            newmine()
+        end
+    end
+end
+
+local function end_dialog(accepted)
+    State.dialog_type = nil
+    State.dialog_param = nil
+    if not ignore_return_from_dialog then
+        change_page(State.dialog_leaf, true)
+    end
+    ignore_return_from_dialog = false
+    if accepted then -- construct State.dialog_build[#State.dialog_build+1] until do it all from it at the last nest or use the values in it between these calls
+        if State.dialog_type == "first_nest" then
+            show_dialog("second_nest")
+        end
+    end
+end
+
+local function dialog_accept()
+    process_dialog()
+    end_dialog(true)
+end
+
+local function dialog_cancel()
+    end_dialog()
 end
 
 refresh_state = function()
