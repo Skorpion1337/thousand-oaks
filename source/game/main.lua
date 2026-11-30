@@ -211,6 +211,15 @@ local function concatLists(...)
     return result
 end
 
+local function split(str, sep)
+    sep = sep or "%s"
+    local t = {}
+    for s in string.gmatch(str, "([^" .. sep .. "]+)") do
+        t[#t + 1] = s
+    end
+    return t
+end
+
 local function get_index(x, y, width)
     return (y - 1) * width + x
 end
@@ -333,6 +342,8 @@ local function show_dialog(type, params)
         DialogPrompt.text = "Give the window Y position on the screen [0-"..max.."], please."
     elseif type == "build_mine" then
         DialogPrompt.text = "Give the name for this bold mining venture, please."
+    elseif type == "admin_tools" then
+        DialogPrompt.text = "Give an admin command, please."
     end
     change_page(7, true)
 end
@@ -405,6 +416,11 @@ local function process_dialog()
             Save.structures[#Save.structures+1] = mine
             Save.BuiltFirst = true
             Save.BuildingMine = nil
+        end
+    elseif State.dialog_type == "admin_tools" then
+        local args = split(DialogEntry.text)
+        if args[1] == "quit" then
+            quitmessage()
         end
     end
 end
@@ -681,15 +697,6 @@ local function count_map_items(item_number)
         end
     end
     return count
-end
-
-local function split(str, sep)
-    sep = sep or "%s"
-    local t = {}
-    for s in string.gmatch(str, "([^" .. sep .. "]+)") do
-        t[#t + 1] = s
-    end
-    return t
 end
 
 local function reset_options()
@@ -1595,6 +1602,8 @@ function love.mousereleased(x, y, button, istouch, presses)
         else
             love.window.minimize()
         end
+    elseif x >= ScreenWidth/2-SmallFont:getWidth(Save.gamename)/2 and x <= ScreenWidth/2 + SmallFont:getWidth(Save.gamename)/2 and y >= math.max(ScreenHeight*BANNERH/2-SmallFont:getHeight(Save.gamename)/2, 0) and y < ScreenHeight*BANNERH/2+SmallFont:getHeight(Save.gamename)/2 then
+        show_dialog("admin_tools")
     elseif State.leaf == 6 then
         if button == 1 and Save.BuildingMine then
             local max_width = ScreenWidth/(TILERATIO*ScreenWidth)+1
@@ -1825,8 +1834,8 @@ function love.draw()
                 gfx.pop()
             end
         end
-        for x=math.max(1,Save.mapx-MaxPieceSize),Save.mapx+max_width do
-            for y=math.max(1, Save.mapy-MaxPieceSize),Save.mapy+max_height do
+        for x=Save.mapx-MaxPieceSize,Save.mapx+max_width do
+            for y=Save.mapy-MaxPieceSize,Save.mapy+max_height do
                 gfx.push()
                 local structure = nil
                 if Save.structure_locations[get_index(x, y, MAP_SIZE)] ~= nil then
