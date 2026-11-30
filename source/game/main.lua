@@ -255,7 +255,7 @@ local function generate_refresh_resources(mine)
             local current_position = Save.structure_locations[get_index(x,y,MAP_SIZE)]
             if current_position then
                 local structure = Save.structures[current_position]
-                if Save.structures[structure.connected_monster] then
+                if structure.connected_monster then
                     local monster = Save.structures[structure.connected_monster]
                     local monster_tile =  MonsterTiles[Save.RadiationLevel][monster.power_level]
                     for material, amount in pairs(monster_tile.resources) do
