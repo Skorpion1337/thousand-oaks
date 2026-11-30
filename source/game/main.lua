@@ -258,6 +258,10 @@ local function generate_refresh_resources(mine)
                 local structure = Save.structures[current_position]
                 if structure.x+structure.size <= mine.x+mine.size+MaxPieceSize
                     and structure.y+structure.size <= mine.y+mine.size+MaxPieceSize then
+                    for material, amount in pairs(structure.refresh_resources) do
+                        mine.refresh_resources[material] = amount
+                        mine.log = mine.log..structure.name.." gave "..string.format("%.3g", amount).." "..material.."\n"
+                    end
                     if structure.connected_monster then
                         local monster = Save.structures[structure.connected_monster]
                         local monster_tile =  MonsterTiles[Save.RadiationLevel][monster.power_level]
@@ -783,6 +787,12 @@ local function calculate_property_ratio(name, planet)
    return (property_level(name, planet)-1)/(stat_max-1)
 end
 
+local function calculate_property_ratio_plus_one(name, planet)
+    planet = planet or Save.PlanetChoice
+
+    return property_level(name, planet)/stat_max
+end
+
 local function random_float(min, max)
     return min + math.random() * (max - min)
 end
@@ -954,6 +964,7 @@ local function generate_map()
     local mountain_ratio = calculate_property_ratio("Volcanism")*MAX_VOLCANO
     local volcano1 = find_pieces_with_prefix("volcano")[1]
     local amount_of_mountains = mountain_ratio*free_tiles/( (volcano1.size_min+volcano1.size_max)/2 )
+    local mean_of_sizes = (volcano1.size_min+volcano1.size_max)/2
 
     Save.structure_locations = {}
 
@@ -984,12 +995,29 @@ local function generate_map()
                     end
                 end
             until fits
+
             local each = 1/VOLCANISM
             local mountainfull = math.random(each)
             if mountainfull == 1 then
                 mountain.tile = volcano_tile
+                mountain.name = "Volcano"..mountain.size.."x"..mountain.size
+
+                mountain.refresh_resources = {}
+                mountain.refresh_resources["sulphur"] = mountain.size/mean_of_sizes*0.5*MaxResources*calculate_property_ratio_plus_one("Mineral Richness")
             else
                 mountain.tile = mountain_tile
+                mountain.name = "Mountain"..mountain.size.."x"..mountain.size
+
+                local index1 = math.random(1, #mountain_resource_names)
+                local index2
+                repeat
+                    index2 = math.random(1, #mountain_resource_names)
+                until index2 ~= index1
+                local name1 = mountain_resource_names[index1]
+                local name2 = mountain_resource_names[index2]
+                mountain.refresh_resources = {}
+                mountain.refresh_resources[name1] = mountain.size/mean_of_sizes*0.5*MaxResources*calculate_property_ratio_plus_one("Mineral Richness")
+                mountain.refresh_resources[name2] = mountain.size/mean_of_sizes*0.5*MaxResources*calculate_property_ratio_plus_one("Mineral Richness")
             end
             mountain.x = free.x
             mountain.y = free.y
@@ -1055,6 +1083,9 @@ local function generate_map()
                 piece = all_pieces[targetIndex]
 
                 tree.size = math.random(piece.size_min, piece.size_max)
+                tree.name = piece.name.." "..tree.size.."x"..tree.size
+
+                tree.refresh_resources = {}
 
                 fits = true
                 for x=free.x, math.min(MAP_SIZE,free.x+tree.size-1) do
@@ -1839,8 +1870,8 @@ function love.draw()
                     gfx.print(Save.structures[mine_loc].name, xloc+pad, yloc+pad)
                     gfx.setColor(0.56, 0.0, 1.0, 1)
                     gfx.print(Save.structures[mine_loc].name, xloc, yloc)
-                    gfx.setColor(1, 1, 1, 1)
-                    gfx.printf(Save.structures[mine_loc].log,0,60,400)
+                    gfx.setColor(0, 0, 0, 1)
+                    gfx.printf(Save.structures[mine_loc].log,0,ScreenHeight/4,ScreenWidth)
                     gfx.pop()
                 end
             end
