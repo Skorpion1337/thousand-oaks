@@ -248,6 +248,18 @@ local function find_hoovered_button(x, y)
     end
 end
 
+local function generate_resources(mine)
+    for x=mine.x-MaxPieceSize,mine.x+mine.size do
+        for y=mine.y-MaxPieceSize, mine.y+mine.size do
+            local current_position = Save.structure_locations[get_index(x,y,MAP_SIZE)]
+            if current_position then
+                local structure = Save.structures[current_position]
+                local monster = Save.structures[structure.connected_monster]
+            end
+        end
+    end
+end
+
 local function quitmessage()
     local pressedbutton = love.window.showMessageBox("Want to Quit?", "All unsaved progress will be lost", {"OK", "No!", enterbutton = 2}, "warning", true)
     if pressedbutton == 1 then
@@ -364,6 +376,11 @@ local function process_dialog()
 
             local minex = Save.mapx+State.dialog_param.x
             local miney = Save.mapy+State.dialog_param.y
+
+            mine.x = minex
+            mine.y = miney
+
+            generate_resources(mine)
 
             Save.mine_locations[get_index(minex, miney, MAP_SIZE)] = #Save.structures+1
             Save.structures[#Save.structures+1] = mine
@@ -1800,13 +1817,13 @@ function love.draw()
                     gfx.draw(MineTile, (x-Save.mapx)*TILERATIO*ScreenWidth/scale, (y-Save.mapy)*TILERATIO*ScreenWidth/scale)
                     gfx.pop()
                     gfx.push()
-                    gfx.setColor(0.56, 0.0, 1.0, 1)
                     local xloc = (x-Save.mapx)*TILERATIO*ScreenWidth+MineTile:getWidth()*scale/2-SmallFont:getWidth(Save.structures[mine_loc].name)/2
                     local yloc = (y-Save.mapy)*TILERATIO*ScreenWidth-SmallFont:getHeight(Save.structures[mine_loc].name)
-                    gfx.print(Save.structures[mine_loc].name, xloc, yloc)
                     gfx.setColor(0, 0, 0, 0.8)
-                    local pad,_ = translatexy(0.0005, 0)
+                    local pad,_ = translatexy(0.001, 0)
                     gfx.print(Save.structures[mine_loc].name, xloc+pad, yloc+pad)
+                    gfx.setColor(0.56, 0.0, 1.0, 1)
+                    gfx.print(Save.structures[mine_loc].name, xloc, yloc)
                     gfx.pop()
                 end
             end
