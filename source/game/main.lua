@@ -631,43 +631,6 @@ local function open_options_page()
     change_page(8)
 end
 
-local function menu_cancel_options()
-    load_options()
-    backtomain()
-end
-
-local function menu_save_options()
-    save_options()
-    backtomain()
-end
-
-refresh_options_window = function()
-    set_options()
-    open_options_page()
-end
-
-local function menu_reset_options()
-    reset_options()
-    refresh_options_window()
-end
-
-local function optionwindow()
-    open_options_page()
-end
-
-local function menu_change_window_scale()
-    show_dialog("change_window_scale")
-end
-
-local function menu_change_window_x()
-    show_dialog("change_window_x")
-end
-
-local function menu_change_window_y()
-    show_dialog("change_window_y")
-
-end
-
 local function calculate_property_ratio(name, planet)
     planet = planet or Save.PlanetChoice
 
@@ -1235,6 +1198,43 @@ end
 
 local function dialog_cancel()
     end_dialog()
+end
+
+local function menu_cancel_options()
+    load_options()
+    backtomain()
+end
+
+local function menu_save_options()
+    save_options()
+    backtomain()
+end
+
+refresh_options_window = function()
+    set_options()
+    open_options_page()
+end
+
+local function menu_reset_options()
+    reset_options()
+    refresh_options_window()
+end
+
+local function optionwindow()
+    open_options_page()
+end
+
+local function menu_change_window_scale()
+    show_dialog("change_window_scale")
+end
+
+local function menu_change_window_x()
+    show_dialog("change_window_x")
+end
+
+local function menu_change_window_y()
+    show_dialog("change_window_y")
+
 end
 
 refresh_state = function()
@@ -1833,8 +1833,8 @@ function love.draw()
         gfx.print(State.help_text, Buttons[State.leaf][2].x-beyondbuttonw+State.helppadding, Buttons[State.leaf][2].y+Buttons[State.leaf][2].height+State.helppadding/3)
     elseif State.leaf == 6 then
         gfx.push()
-        local max_width = ScreenWidth/(TILERATIO*ScreenWidth)+1
-        local max_height = ScreenHeight/(TILERATIO*ScreenHeight)+1
+        local max_width = 1 / TILERATIO + 1
+        local max_height = (1 / TILERATIO + 1)/SCREENRATIO
         for x=Save.mapx,Save.mapx+max_width do
             for y=Save.mapy,Save.mapy+max_height do
                 gfx.push()
@@ -1899,7 +1899,7 @@ function love.draw()
         if Save.BuildingMine then
             gfx.push()
             local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2)
-            local ypos = math.floor(Currenty/ScreenWidth*max_height-MineSide/2)
+            local ypos = math.floor(Currenty/ScreenHeight*max_height-MineSide/2)
             local scale = ScreenWidth/MineTile:getWidth()*TILERATIO*MineSide
             gfx.scale(scale, scale)
             gfx.draw(MineTile, xpos*TILERATIO*ScreenWidth/scale, ypos*TILERATIO*ScreenWidth/scale)
