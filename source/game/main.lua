@@ -1550,8 +1550,8 @@ function love.mousereleased(x, y, button, istouch, presses)
                     end
                 end
             end
-            for x=Save.mapx, Save.mapx+max_width do
-                for y=Save.mapy, Save.mapy+max_height do
+            for x=Save.mapx-MaxPieceSize, Save.mapx+max_width do
+                for y=Save.mapy-MaxPieceSize, Save.mapy+max_height do
                     if Save.structure_locations[get_index(x,y,MAP_SIZE)] then
                         local structure = Save.structures[Save.structure_locations[get_index(x,y,MAP_SIZE)]]
                         for i=0, structure.size-1 do
@@ -1568,8 +1568,8 @@ function love.mousereleased(x, y, button, istouch, presses)
                     end
                 end
             end
-            for x=Save.mapx, Save.mapx+max_width do
-                for y=Save.mapy, Save.mapy+max_height do
+            for x=Save.mapx-MaxPieceSize, Save.mapx+max_width do
+                for y=Save.mapy-MaxPieceSize, Save.mapy+max_height do
                     if Save.mine_locations[get_index(x,y,MAP_SIZE)] then
                         local structure = Save.structures[Save.mine_locations[get_index(x,y,MAP_SIZE)]]
                         for i=0, structure.size-1 do
