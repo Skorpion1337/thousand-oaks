@@ -250,6 +250,7 @@ end
 
 local function generate_refresh_resources(mine)
     mine.refresh_resources = {}
+    mine.log = ""
     for x=mine.x-MaxPieceSize,mine.x+mine.size+MaxPieceSize do
         for y=mine.y-MaxPieceSize, mine.y+mine.size+MaxPieceSize do
             local current_position = Save.structure_locations[get_index(x,y,MAP_SIZE)]
@@ -262,6 +263,7 @@ local function generate_refresh_resources(mine)
                         local monster_tile =  MonsterTiles[Save.RadiationLevel][monster.power_level]
                         for material, amount in pairs(monster_tile.resources) do
                             mine.refresh_resources[material] = (mine.refresh_resources[material] or 0) + amount*MaxResources
+                            mine.log = mine.log..monster_tile.name.." gave "..amount*MaxResources.." "..material.."\n"
                         end
                     end
                 end
@@ -1563,7 +1565,7 @@ function love.mousereleased(x, y, button, istouch, presses)
             love.window.minimize()
         end
     elseif State.leaf == 6 then
-        if Save.BuildingMine then
+        if button == 1 and Save.BuildingMine then
             local max_width = ScreenWidth/(TILERATIO*ScreenWidth)+1
             local max_height = ScreenHeight/(TILERATIO*ScreenHeight)+1
             local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2)
@@ -1837,6 +1839,8 @@ function love.draw()
                     gfx.print(Save.structures[mine_loc].name, xloc+pad, yloc+pad)
                     gfx.setColor(0.56, 0.0, 1.0, 1)
                     gfx.print(Save.structures[mine_loc].name, xloc, yloc)
+                    gfx.setColor(1, 1, 1, 1)
+                    gfx.printf(Save.structures[mine_loc].log,0,60,400)
                     gfx.pop()
                 end
             end
@@ -1853,9 +1857,9 @@ function love.draw()
             gfx.setColor(1, 1, 1, 0.5)
             local original = love.graphics.getLineWidth()
             local line_size,_ = translatexy(LINE_SIZE, 0)
-            love.graphics.setLineWidth(line_size)
+            gfx.setLineWidth(line_size)
             local bounds = MaxPieceSize+1
-            love.graphics.line(
+            gfx.line(
                     (xpos-MaxPieceSize)*TILERATIO*ScreenWidth, (ypos-MaxPieceSize)*TILERATIO*ScreenWidth,
                     (xpos+MineSide+MaxPieceSize)*TILERATIO*ScreenWidth, (ypos-MaxPieceSize)*TILERATIO*ScreenWidth,
                     (xpos+MineSide+MaxPieceSize)*TILERATIO*ScreenWidth, (ypos+MineSide+MaxPieceSize)*TILERATIO*ScreenWidth,
