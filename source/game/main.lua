@@ -1791,8 +1791,8 @@ function love.draw()
         end
         local scale = ScreenWidth/MineTile:getWidth()*TILERATIO*MineSide
         gfx.setFont(SmallFont)
-        for x=math.max(1,Save.mapx-MaxPieceSize),Save.mapx+max_width do
-            for y=math.max(1, Save.mapy-MaxPieceSize),Save.mapy+max_height do
+        for x=Save.mapx-MaxPieceSize,Save.mapx+max_width do
+            for y=Save.mapy-MaxPieceSize,Save.mapy+max_height do
                 local mine_loc = Save.mine_locations[get_index(x,y,MAP_SIZE)]
                 if mine_loc ~= nil then
                     gfx.push()
