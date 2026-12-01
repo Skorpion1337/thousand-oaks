@@ -74,7 +74,7 @@ local function get_planet_name(planet)
     if planet == nil then
         planet = Save.PlanetChoice
     end
-    name = ""
+    local level_name
     for i=1, #planet_properties do
         if planet_properties[i].name == "Planet" then
             level_name = Save.planets[planet][i].level_name
@@ -556,18 +556,6 @@ end
 local function scrollhelpdown()
     State.savedhelpprefix = State.savedhelpprefix + SCROLLLINES
     State.help_text = load_help_text(State.savedhelpprefix)
-end
-
-local function count_map_items(item_number)
-    local count = 0
-    for x=1,MAP_SQUARE do
-        for y=1,MAP_SQUARE do
-            if Save.map[get_index(x, y, MAP_SIZE)] == item_number then
-                count = count + 1
-            end
-        end
-    end
-    return count
 end
 
 local function calculate_property_ratio(name, planet)
@@ -1352,14 +1340,6 @@ refresh_state = function()
     end
 end
 
-local function separate_spaces(s)
-    local chunks = {}
-    for substring in s:gmatch("%S+") do
-        table.insert(chunks, substring)
-    end
-    return chunks
-end
-
 function love.textinput(key)
     if State.leaf == 7 then
         DialogEntry.text = DialogEntry.text..key
@@ -1456,7 +1436,7 @@ function love.load()
 
     Save.planets = {}
 
-    State = { leaf = 1, old_leaf = 1, dialog_type = nil, dialog_param=nil, dialog_build = nil, hoover = 0, logo = gfx.newImage("graphics/logo.png"), logo2 = gfx.newImage("graphics/logo2.png"), button_bg = nil, button_bg_quad = nil, button_bg_hover = nil, bg_tile = gfx.newImage("graphics/bg_tile.png"), banner = gfx.newImage("graphics/banner.png"), bannerx = gfx.newImage("graphics/red.png"), bannerm = gfx.newImage("graphics/yellow.png"), red_crystal = gfx.newImage("graphics/crystal.png"), helpbg = gfx.newImage("graphics/forest.png"), helppadding = 0, savedhelpprefix=0, xprefix=0, yprefix=0, walkingwait = WALKSPEED, lovepotion=gfx.newImage("graphics/potion.jpg"), sulphur_mining = gfx.newImage("graphics/sulphur_mining_PD.jpg"), horsehead_nebula = gfx.newImage("graphics/horsehead_PD.jpg"), new_machine = gfx.newImage("graphics/new_machine.png"), star_of_dawn = gfx.newImage("graphics/star_of_dawn.png"), star_of_dawn_scale = 0, aim = gfx.newImage("graphics/aim.png"), mainmenubgs = {}, mainmenubgslocation = {}, mainmenubgsamount= 10, mainmenurepeat = 10, dialog_width = 0, dialog_height = 0}
+    State = { leaf = 1, old_leaf = 1, dialog_type = nil, dialog_param=nil, dialog_build = nil, hoover = 0, logo = gfx.newImage("graphics/logo.png"), logo2 = gfx.newImage("graphics/logo2.png"), button_bg = nil, button_bg_quad = nil, button_bg_hover = nil, bg_tile = gfx.newImage("graphics/bg_tile.png"), banner = gfx.newImage("graphics/banner.png"), bannerx = gfx.newImage("graphics/red.png"), bannerm = gfx.newImage("graphics/yellow.png"), red_crystal = gfx.newImage("graphics/crystal.png"), helpbg = gfx.newImage("graphics/forest.png"), helppadding = 0, savedhelpprefix=0, xprefix=0, yprefix=0, lovepotion=gfx.newImage("graphics/potion.jpg"), sulphur_mining = gfx.newImage("graphics/sulphur_mining_PD.jpg"), horsehead_nebula = gfx.newImage("graphics/horsehead_PD.jpg"), new_machine = gfx.newImage("graphics/new_machine.png"), star_of_dawn = gfx.newImage("graphics/star_of_dawn.png"), star_of_dawn_scale = 0, aim = gfx.newImage("graphics/aim.png"), mainmenubgs = {}, mainmenubgslocation = {}, mainmenubgsamount= 10, mainmenurepeat = 10, dialog_width = 0, dialog_height = 0}
     Timers = {map=MAPSPEEDSEC}
 
     local gradientData = love.image.newImageData(2, 1, 'rgba8', '\200\200\200' .. '\255' .. '\050\050\050' .. '\255')
@@ -1582,7 +1562,7 @@ end
 function love.mousepressed(x, y, button, istouch, presses)
     if State.leaf == 2 then
         for i=#Save.planets, 1, -1 do
-            xpos, ypos = calculate_planet_pos(i, State.star_of_dawn:getWidth(), State.star_of_dawn:getHeight(), State.star_of_dawn_scale)
+            local xpos, ypos = calculate_planet_pos(i, State.star_of_dawn:getWidth(), State.star_of_dawn:getHeight(), State.star_of_dawn_scale)
             xpos, ypos = xpos*State.star_of_dawn_scale, ypos*State.star_of_dawn_scale
             if x > xpos*ScreenWidth and x < xpos*ScreenWidth+State.star_of_dawn_scale*State.star_of_dawn:getWidth() and y > ypos*ScreenHeight and y < ypos*ScreenHeight+State.star_of_dawn_scale*State.star_of_dawn:getHeight() then
                 Save.PlanetChoice = i
