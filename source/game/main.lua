@@ -6,6 +6,8 @@ Save.gamename = "Thousand Oaks: The Mining Empire"
 VERSION_FILE = "version"
 VICTORY_FILE = "victories"
 
+-- luacheck: globals BUTTONHOOVERCOLOR
+
 MINIMUM_SCREEN_SCALE = 25
 SCREENRATIO = 16/9
 TILERATIO = 32/1920
@@ -1228,7 +1230,20 @@ local function save_file(i)
     end
 end
 
+local function test()
+    if true then
+        test2()
+        return
+    end
+    local a = 0
+end
+
+local function test2()
+
+end
+
 refresh_state = function()
+    test()
     love.window.setMode(ScreenWidth, ScreenHeight, {resizable = false, borderless = true, y=ScreenY, x=ScreenX})
 
     love.window.setTitle(Save.gamename)
@@ -1580,7 +1595,7 @@ function love.mousereleased(x, y, button, istouch, presses)
         if State.leaf == 3 or State.leaf == 4 then
             Buttons[State.leaf][State.hoover].call(State.hoover)
         elseif State.leaf == 6 and Buttons[State.leaf][State.hoover] == FirstMineButton and Save.BuiltFirst == true then
-            local a = 0
+            local a = 0 -- luacheck: ignore
         else
             Buttons[State.leaf][State.hoover].call()
         end
