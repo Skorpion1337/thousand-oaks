@@ -139,6 +139,8 @@ Save.PlanetsGenerated = false
 Save.Loaded = false
 Save.MapGenerated = false
 
+local refresh_state --for recursive functions just a comma separated list
+
 local love = require("love")
 local lume = require("lib.lume")
 local utf8 = require("utf8")
