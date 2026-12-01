@@ -139,7 +139,7 @@ Save.PlanetsGenerated = false
 Save.Loaded = false
 Save.MapGenerated = false
 
-local refresh_state --for recursive functions just a comma separated list
+local refresh_state --for recursive functions just a comma separated list, you don't need refresh_state, it's just a placeholder
 
 local love = require("love")
 local lume = require("lib.lume")
@@ -1154,6 +1154,8 @@ local function process_dialog()
             generate_planets()
             start_game()
             newmine()
+        elseif args[1] == "nm" then
+            newmine()
         end
     end
 end
@@ -1215,7 +1217,6 @@ end
 
 local function menu_change_window_y()
     show_dialog("change_window_y")
-
 end
 
 local function save_file(i)
@@ -1862,6 +1863,7 @@ function love.draw()
                 if mine_loc ~= nil then
                     gfx.push()
                     gfx.scale(scale, scale)
+                    gfx.setColor(1, 1, 1, 1)
                     gfx.draw(MineTile, (x-Save.mapx)*TILERATIO*ScreenWidth/scale, (y-Save.mapy)*TILERATIO*ScreenWidth/scale)
                     gfx.pop()
                     gfx.push()
@@ -1884,6 +1886,7 @@ function love.draw()
             local ypos = math.floor(Currenty/ScreenHeight*max_height-MineSide/2)
             local scale = ScreenWidth/MineTile:getWidth()*TILERATIO*MineSide
             gfx.scale(scale, scale)
+            gfx.setColor(1, 1, 1, 1)
             gfx.draw(MineTile, xpos*TILERATIO*ScreenWidth/scale, ypos*TILERATIO*ScreenWidth/scale)
             gfx.pop()
             gfx.push()
