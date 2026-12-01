@@ -782,7 +782,7 @@ local function generate_map()
                 mountain.name = "Volcano"..mountain.size.."x"..mountain.size
 
                 mountain.refresh_resources = {}
-                mountain.refresh_resources["sulphur"] = mountain.size/mean_of_sizes*0.5*MaxResources*calculate_property_ratio_plus_one("Mineral Richness")
+                mountain.refresh_resources["sulphur"] = mountain.size/mean_of_sizes*0.5*MaxResources*calculate_property_ratio_plus_one("Mineral Richness")*2
             else
                 mountain.tile = mountain_tile
                 mountain.name = "Mountain"..mountain.size.."x"..mountain.size
