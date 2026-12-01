@@ -471,10 +471,10 @@ local function generate_planets()
                 local base_index = math.random(1, max_levels)
 
                 local offset = 0
-                if math.noise then
+                if math.noise then-- luacheck: ignore
                     -- Pass BOTH the planet ID and property index 'j' into 2D noise.
                     -- Multiplying 'j' by a larger number (like 10.0) breaks the table-order link!
-                    local noise_val = math.noise(i * 1.2, j * 10.0)
+                    local noise_val = math.noise(i * 1.2, j * 10.0)-- luacheck: ignore
                     offset = math.floor(noise_val * 3) -- shifts between -3 and +3
                 end
 
@@ -941,10 +941,10 @@ local function generate_map()
         local base_index = math.random(1, #keys)
 
         local offset = 0
-        if math.noise then
+        if math.noise then-- luacheck: ignore
             -- Note: passing a random base_index to math.noise makes it act like random numbers.
             -- If you want true smooth noise wandering, use a persistent counter/time variable instead!
-            offset = math.floor(math.noise(base_index) * 3)
+            offset = math.floor(math.noise(base_index) * 3)-- luacheck: ignore
         end
 
         local final_index = math.max(1, math.min(base_index + offset, #keys))
@@ -1230,20 +1230,7 @@ local function save_file(i)
     end
 end
 
-local function test()
-    if true then
-        test2()
-        return
-    end
-    local a = 0
-end
-
-local function test2()
-
-end
-
 refresh_state = function()
-    test()
     love.window.setMode(ScreenWidth, ScreenHeight, {resizable = false, borderless = true, y=ScreenY, x=ScreenX})
 
     love.window.setTitle(Save.gamename)
@@ -1570,7 +1557,7 @@ function love.load()
     -- current_size/mean_of_current_item_size*2resourcesfloat*MaxResources*mineralrichness is the amount of res for 2 metals
     -- give trees less than max float of 1.0 oak resource to make them less rich than forests
 
-    Hooveredx, Hooveredy = 0, 0
+    --Hooveredx, Hooveredy = 0, 0
 
     load_options()
     --Random
