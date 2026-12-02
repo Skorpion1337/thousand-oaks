@@ -141,7 +141,7 @@ Save.PlanetsGenerated = false
 Save.Loaded = false
 Save.MapGenerated = false
 
---local fast_func, fast_func2-- declare fast later declared globals here
+--local fast_func, fast_func2 --declare fast later declared globals here !!! !!!
 
 local love = require("love")
 local lume = require("lib.lume")
@@ -862,11 +862,16 @@ local function generate_map()
                 local targetIndex = clamp(index + noise, 1, #all_pieces)
 
                 piece = all_pieces[targetIndex]
-
                 tree.size = math.random(piece.size_min, piece.size_max)
-                tree.name = piece.name.." "..tree.size.."x"..tree.size
 
                 tree.refresh_resources = {}
+                if string.sub(piece.name,1,string.len("tree")) == "tree" then
+                    tree.refresh_resources["oak"] = tree.size/final_mean*0.5*MaxResources*0.66
+                elseif string.sub(piece.name,1,string.len("forest")) == "forest" then
+                    tree.refresh_resources["oak"] = tree.size/final_mean*0.5*MaxResources
+
+                end
+                tree.name = piece.name.." "..tree.size.."x"..tree.size --overshadowing .name
 
                 fits = true
                 for x=free.x, math.min(MAP_SIZE,free.x+tree.size-1) do
