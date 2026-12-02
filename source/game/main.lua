@@ -1632,8 +1632,8 @@ function love.mousereleased(x, y, button, istouch, presses)
         show_dialog("admin_tools")
     elseif State.leaf == 6 then
         if button == 1 and Save.BuildingMine then
-            local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2)
-            local ypos = math.floor(Currenty/ScreenHeight*max_height-MineSide/2)
+            local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2+0.5)
+            local ypos = math.floor(Currenty/ScreenHeight*max_height-MineSide/2+0.5)
             local minex = Save.mapx+xpos
             local miney = Save.mapy+ypos
 
@@ -1856,10 +1856,10 @@ function love.draw()
         gfx.print(State.help_text, Buttons[State.leaf][2].x-beyondbuttonw+State.helppadding, Buttons[State.leaf][2].y+Buttons[State.leaf][2].height+State.helppadding/3)
     elseif State.leaf == 6 then
         gfx.push()
-        local max_width = 1 / TILERATIO + 1
-        local max_height = (1 / TILERATIO + 1)/SCREENRATIO
-        for x=Save.mapx,Save.mapx+max_width do
-            for y=Save.mapy,Save.mapy+max_height do
+        local max_width = 1 / TILERATIO
+        local max_height = (1 / TILERATIO)/SCREENRATIO
+        for x=Save.mapx,Save.mapx+max_width+1 do
+            for y=Save.mapy,Save.mapy+max_height+1 do
                 gfx.push()
                 local tile = Tiles[Save.map[get_index(x, y, MAP_SIZE)]][Save.TemperatureLevel]
                 local scale = ScreenWidth/tile:getWidth()*TILERATIO
@@ -1868,8 +1868,8 @@ function love.draw()
                 gfx.pop()
             end
         end
-        for x=Save.mapx-MaxPieceSize,Save.mapx+max_width do
-            for y=Save.mapy-MaxPieceSize,Save.mapy+max_height do
+        for x=Save.mapx-MaxPieceSize,Save.mapx+max_width+1 do
+            for y=Save.mapy-MaxPieceSize,Save.mapy+max_height+1 do
                 gfx.push()
                 local structure = nil
                 if Save.structure_locations[get_index(x, y, MAP_SIZE)] ~= nil then
@@ -1897,8 +1897,8 @@ function love.draw()
         end
         local scale = ScreenWidth/MineTile:getWidth()*TILERATIO*MineSide
         gfx.setFont(SmallFont)
-        for x=Save.mapx-MaxPieceSize,Save.mapx+max_width do
-            for y=Save.mapy-MaxPieceSize,Save.mapy+max_height do
+        for x=Save.mapx-MaxPieceSize,Save.mapx+max_width+1 do
+            for y=Save.mapy-MaxPieceSize,Save.mapy+max_height+1 do
                 local mine_loc = Save.mine_locations[get_index(x,y,MAP_SIZE)]
                 if mine_loc ~= nil then
                     gfx.push()
@@ -1932,8 +1932,8 @@ function love.draw()
         end
         if Save.BuildingMine then
             gfx.push()
-            local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2)
-            local ypos = math.floor(Currenty/ScreenHeight*max_height-MineSide/2)
+            local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2+0.5)
+            local ypos = math.floor(Currenty/ScreenHeight*max_height-MineSide/2+0.5)
             local scale = ScreenWidth/MineTile:getWidth()*TILERATIO*MineSide
             gfx.scale(scale, scale)
             gfx.setColor(1, 1, 1, 1)
