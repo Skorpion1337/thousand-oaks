@@ -1642,22 +1642,22 @@ function love.mousereleased(x, y, button, istouch, presses)
 
             local water_tiles = tiles_with_prefix("water")
             local no_obstacles = true
-            for x=minex, minex+MineSide-1 do
-                for y=miney, miney+MineSide-1 do
-                    if has_value(water_tiles, Save.map[get_index(x, y, MAP_SIZE)]) then
+            for xp=minex, minex+MineSide-1 do
+                for yp=miney, miney+MineSide-1 do
+                    if has_value(water_tiles, Save.map[get_index(xp, yp, MAP_SIZE)]) then
                         no_obstacles = nil
                     end
                 end
             end
-            for x=Save.mapx-MaxPieceSize, Save.mapx+max_width do
-                for y=Save.mapy-MaxPieceSize, Save.mapy+max_height do
-                    if Save.structure_locations[get_index(x,y,MAP_SIZE)] then
-                        local structure = Save.structures[Save.structure_locations[get_index(x,y,MAP_SIZE)]]
+            for xp=Save.mapx-MaxPieceSize, Save.mapx+max_width do
+                for yp=Save.mapy-MaxPieceSize, Save.mapy+max_height do
+                    if Save.structure_locations[get_index(xp,yp,MAP_SIZE)] then
+                        local structure = Save.structures[Save.structure_locations[get_index(xp,yp,MAP_SIZE)]]
                         for i=0, structure.size-1 do
                             for j=0, structure.size-1 do
                                 for minei=0, MineSide-1 do
                                     for minej=0, MineSide-1 do
-                                        if minex+minei == x+i and miney+minej == y+j then
+                                        if minex+minei == xp+i and miney+minej == yp+j then
                                             no_obstacles = nil
                                         end
                                     end
@@ -1667,15 +1667,15 @@ function love.mousereleased(x, y, button, istouch, presses)
                     end
                 end
             end
-            for x=Save.mapx-MaxPieceSize, Save.mapx+max_width do
-                for y=Save.mapy-MaxPieceSize, Save.mapy+max_height do
-                    if Save.mine_locations[get_index(x,y,MAP_SIZE)] then
-                        local structure = Save.structures[Save.mine_locations[get_index(x,y,MAP_SIZE)]]
+            for xp=Save.mapx-MaxPieceSize, Save.mapx+max_width do
+                for yp=Save.mapy-MaxPieceSize, Save.mapy+max_height do
+                    if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
+                        local structure = Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]]
                         for i=0, structure.size-1 do
                             for j=0, structure.size-1 do
                                 for minei=0, MineSide-1 do
                                     for minej=0, MineSide-1 do
-                                        if minex+minei == x+i and miney+minej == y+j then
+                                        if minex+minei == xp+i and miney+minej == yp+j then
                                             no_obstacles = nil
                                         end
                                     end
@@ -1692,9 +1692,9 @@ function love.mousereleased(x, y, button, istouch, presses)
             end
         elseif button == 1 then
             for x=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
-                for y=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
-                    if Save.mine_locations[get_index(x,y,MAP_SIZE)] then
-                        open_mine(Save.mine_locations[get_index(x,y,MAP_SIZE)])
+                for yp=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
+                    if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
+                        open_mine(Save.mine_locations[get_index(xp,yp,MAP_SIZE)])
                         break
                     end
                 end
@@ -1979,7 +1979,7 @@ function love.draw()
         gfx.rectangle("fill", 0, 0, ScreenWidth, ScreenHeight)
         gfx.setColor(0, 0, 0, 1)
         local xpad, _ = translatexy(0.6, 0)
-        gfx.printf(Save.structures[State.ChosenMine].log, xpad, ScreenHeight/4, ScreenWidth)
+        gfx.printf(Save.structures[State.ChosenMine].log, xpad, ScreenHeight/4, ScreenWidth-xpad)
     end
 
     for i=1,#Buttons[State.leaf] do
