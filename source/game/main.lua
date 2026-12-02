@@ -1884,6 +1884,18 @@ function love.draw()
                     gfx.setColor(0, 0, 0, 1)
                     gfx.printf(Save.structures[mine_loc].log,0,ScreenHeight/4,ScreenWidth)
                     gfx.pop()
+                    gfx.setColor(1,1,1,1)
+                    local xloc = (x-Save.mapx)*TILERATIO*ScreenWidth
+                    local yloc = (y-Save.mapy+MineSide-1)*TILERATIO*ScreenWidth
+                    for material in pairs(Save.structures[mine_loc].refresh_resources) do
+                        gfx.push()
+                        local tile = ResourceIcons[material]
+                        local scale = ScreenWidth/tile:getWidth()*TILERATIO*1.337
+                        gfx.scale(scale, scale)
+                        gfx.draw(tile, xloc/scale, yloc/scale)
+                        xloc = xloc + tile:getWidth()*scale
+                        gfx.pop()
+                    end
                 end
             end
         end
