@@ -1635,8 +1635,8 @@ function love.mousereleased(x, y, button, istouch, presses)
         show_dialog("admin_tools")
     elseif State.leaf == 6 then
         if button == 1 and Save.BuildingMine then
-            local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2+0.5)
-            local ypos = math.floor(Currenty/ScreenHeight*max_height-MineSide/2+0.5)
+            local xpos = math.floor(x/ScreenWidth*max_width-MineSide/2+0.5)
+            local ypos = math.floor(y/ScreenHeight*max_height-MineSide/2+0.5)
             local minex = Save.mapx+xpos
             local miney = Save.mapy+ypos
 
