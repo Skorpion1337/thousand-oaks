@@ -1235,6 +1235,11 @@ local function save_file(i)
     end
 end
 
+function open_mine(pos)
+    State.ChosenMine = pos
+    change_page(9)
+end
+
 function refresh_state()
     love.window.setMode(ScreenWidth, ScreenHeight, {resizable = false, borderless = true, y=ScreenY, x=ScreenX})
 
@@ -1357,7 +1362,9 @@ function love.textinput(key)
 end
 
 function love.keypressed(key)
-    if State.leaf == 7 then
+    if key == "tab" then
+        show_dialog("admin_tools")
+    elseif State.leaf == 7 then
         if key == "backspace" then
             local byteoffset = utf8.offset(DialogEntry.text, -1)
 
@@ -1564,6 +1571,20 @@ function love.load()
 
     --Hooveredx, Hooveredy = 0, 0
 
+    CardTiles = {}
+    CardTiles["clubs"] = {}
+    CardTiles["diamonds"] = {}
+    CardTiles["hearts"] = {}
+    CardTiles["spades"] = {}
+    local card_amount = 13
+    for i=1, card_amount do
+        CardTiles["clubs"][i] = gfx.newImage("graphics/cards/row-1-column-"..i..".png")
+        CardTiles["diamonds"][i] = gfx.newImage("graphics/cards/row-2-column-"..i..".png")
+        CardTiles["hearts"][i] = gfx.newImage("graphics/cards/row-3-column-"..i..".png")
+        CardTiles["spades"][i] = gfx.newImage("graphics/cards/row-4-column-"..i..".png")
+    end
+
+
     load_options()
     --Random
     State.helppadding = ScreenWidth*0.2*0.1
@@ -1583,6 +1604,10 @@ function love.mousepressed(x, y, button, istouch, presses)
 end
 
 function love.mousereleased(x, y, button, istouch, presses)
+    local max_width = 1 / TILERATIO
+    local max_height = (1 / TILERATIO)/SCREENRATIO
+    local mouse_x = x/ScreenWidth*max_width --math.floor these later with the shenanigans
+    local mouse_y = y/ScreenHeight*max_height
     if button == 1 and State.hoover > 0 then
         if State.leaf == 3 or State.leaf == 4 then
             Buttons[State.leaf][State.hoover].call(State.hoover)
@@ -1607,10 +1632,8 @@ function love.mousereleased(x, y, button, istouch, presses)
         show_dialog("admin_tools")
     elseif State.leaf == 6 then
         if button == 1 and Save.BuildingMine then
-            local max_width = ScreenWidth/(TILERATIO*ScreenWidth)+1
-            local max_height = ScreenHeight/(TILERATIO*ScreenHeight)+1
             local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2)
-            local ypos = math.floor(Currenty/ScreenWidth*max_height-MineSide/2)
+            local ypos = math.floor(Currenty/ScreenHeight*max_height-MineSide/2)
             local minex = Save.mapx+xpos
             local miney = Save.mapy+ypos
 
@@ -1664,10 +1687,20 @@ function love.mousereleased(x, y, button, istouch, presses)
             else
                 show_dialog("build_mine", {x=xpos,y=ypos})
             end
+        elseif button == 1 then
+            for x=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
+                for y=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
+                    if Save.mine_locations[get_index(x,y,MAP_SIZE)] then
+                        --open_mine(get_index(x,y,MAP_SIZE))
+                        check1 = math.random(999999)
+                        break
+                    end
+                end
+            end
         end
-        State.hoover = 0
-        find_hoovered_button(x, y)
     end
+    State.hoover = 0
+    find_hoovered_button(x, y)
 end
 
 function love.update(dt)
@@ -1881,8 +1914,6 @@ function love.draw()
                     gfx.print(Save.structures[mine_loc].name, xloc+pad, yloc+pad)
                     gfx.setColor(0.56, 0.0, 1.0, 1)
                     gfx.print(Save.structures[mine_loc].name, xloc, yloc)
-                    gfx.setColor(0, 0, 0, 1)
-                    gfx.printf(Save.structures[mine_loc].log,0,ScreenHeight/4,ScreenWidth)
                     gfx.pop()
                     gfx.setColor(1,1,1,1)
                     local xloc = (x-Save.mapx)*TILERATIO*ScreenWidth
@@ -1941,6 +1972,12 @@ function love.draw()
         gfx.scale(scalex, scaley)
         gfx.draw(State.sulphur_mining, 0, 0)
         gfx.pop()
+    elseif State.leaf == 9 then
+        gfx.setColor(0.408, 0.525, 0.275, 1.0)
+        gfx.rectangle("fill", 0, 0, ScreenWidth, ScreenHeight)
+        gfx.setColor(0, 0, 0, 1)
+        local xpad, _ = translatexy(0.6, 0)
+        gfx.printf(Save.structures[State.ChosenMine].log, xpad, ScreenHeight/4, ScreenWidth)
     end
 
     for i=1,#Buttons[State.leaf] do
