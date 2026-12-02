@@ -141,7 +141,7 @@ Save.PlanetsGenerated = false
 Save.Loaded = false
 Save.MapGenerated = false
 
-local refresh_state --for recursive functions just a comma separated list, you don't need refresh_state, it's just a placeholder
+--local fast_func, fast_func2-- declare fast later declared globals here
 
 local love = require("love")
 local lume = require("lib.lume")
@@ -1230,7 +1230,7 @@ local function save_file(i)
     end
 end
 
-refresh_state = function()
+function refresh_state()
     love.window.setMode(ScreenWidth, ScreenHeight, {resizable = false, borderless = true, y=ScreenY, x=ScreenX})
 
     love.window.setTitle(Save.gamename)
