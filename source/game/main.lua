@@ -1691,7 +1691,7 @@ function love.mousereleased(x, y, button, istouch, presses)
                 show_dialog("build_mine", {x=xpos,y=ypos})
             end
         elseif button == 1 then
-            for x=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
+            for xp=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
                 for yp=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
                     if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
                         open_mine(Save.mine_locations[get_index(xp,yp,MAP_SIZE)])
