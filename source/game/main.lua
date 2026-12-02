@@ -1328,6 +1328,9 @@ function refresh_state()
     WindowXButton = Buttons[8][5]
     WindowYButton = Buttons[8][6]
 
+    Buttons[9] = {{size=1, text="Back to Map", x = padding, y = ScreenHeight-button_height*1.5, width = button_width, height = button_height, call=continuegame}}
+    Labels[9] = {}
+
     if love.filesystem.getInfo(SAVENAMEFILE) == nil then
         local names = {}
         for n=1,SAVEFILEAMOUNT do
@@ -1691,8 +1694,7 @@ function love.mousereleased(x, y, button, istouch, presses)
             for x=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
                 for y=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
                     if Save.mine_locations[get_index(x,y,MAP_SIZE)] then
-                        --open_mine(get_index(x,y,MAP_SIZE))
-                        check1 = math.random(999999)
+                        open_mine(Save.mine_locations[get_index(x,y,MAP_SIZE)])
                         break
                     end
                 end
