@@ -143,6 +143,8 @@ Save.PlanetsGenerated = false
 Save.Loaded = false
 Save.MapGenerated = false
 
+local ActionOn = nil -- actions set this flag so no new action starts !!! !!!
+
 --local fast_func, fast_func2 --declare fast later declared globals here !!! !!!
 
 local love = require("love")
@@ -489,7 +491,10 @@ local function generate_planets()
 end
 
 local function newmine()
-    Save.BuildingMine = true
+    if not ActionOn then
+        ActionOn = true
+        Save.BuildingMine = true
+    end
 end
 
 local function newgame()
@@ -1160,10 +1165,9 @@ local function process_dialog()
             Save.mine_locations[get_index(minex, miney, MAP_SIZE)] = #Save.structures+1
             Save.structures[#Save.structures+1] = mine
             Save.BuiltFirst = true
-            Save.BuildingMine = nil
-        else
-            Save.BuildingMine = nil
         end
+        Save.BuildingMine = nil
+        ActionOn = nil
     elseif State.dialog_type == "admin_tools" then
         local args = split(DialogEntry.text)
         if args[1] == "quit" then
@@ -1194,6 +1198,7 @@ local function end_dialog(ok_press, cancel_press)
     elseif cancel_press then
         if State.dialog_type == "build_mine" then
             Save.BuildingMine = nil
+            ActionOn = nil
         end
     end
     State.dialog_type = nil
