@@ -547,7 +547,9 @@ local function translatexy(x1, y1)
 end
 
 local function backtomain()
-    change_page(1)
+    if not ActionOn then
+        change_page(1)
+    end
 end
 
 local function scrollhelpup()
@@ -1441,10 +1443,12 @@ end
 
 function love.keyreleased(key, _, _)
     if key == "escape" then
-        if State.leaf == 1 then
-            quitmessage()
-        else
-            backtomain()
+        if not ActionOn then
+            if State.leaf == 1 then
+                quitmessage()
+            else
+                backtomain()
+            end
         end
     end
 end
