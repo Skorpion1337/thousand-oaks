@@ -46,6 +46,7 @@ OPTIONSFILE = "options"
 SAVEFILEAMOUNT = 11
 
 NEXT_TURN_WAIT_SEC = 120
+SILO_STORAGE = 150
 
 PLANET_AMOUNT = 20
 planet_properties = {
@@ -1136,7 +1137,7 @@ local function process_dialog()
             mine.y = miney
 
             --anyway
-            if not mine.resources then mine.resources = {} end
+            mine.resources = {}
 
             generate_refresh_resources(mine)
             for material, amount in pairs(mine.resources) do
@@ -1147,6 +1148,11 @@ local function process_dialog()
             for material, _ in pairs(mine.refresh_resources) do
                 mine.resources[material] = (mine.resources[material] or 0)
             end
+
+            mine.silos = {}
+            mine.silos.stored = 0
+            mine.silos.storage = SILO_STORAGE
+            mine.silos.amount = 0
 
             if not Save.mines then Save.mines = {} end
             Save.mines[#Save.mines+1] = mine -- there's xy checkup and then there's simple list
@@ -1251,8 +1257,28 @@ function open_mine(mine)
 end
 
 
-function next_turn()
+function prepare_turn()
+    PREPCOLOR = {math.random(), math.random(), math.random(), 1}
     change_page(10)
+end
+
+function enter_turn()
+    for i=1, #Save.mines do
+        local mine = Save.mines[i]
+        for material, amount in pairs(mine.resources) do
+            local total = 0
+            for _, amount_total in pairs(mine.resources) do
+                total = total + amount_total
+            end
+            if total >= mine.silos.storage then
+                mine.silos.overflow = true
+                break
+            end
+            mine.resources[material] = amount + mine.refresh_resources[material]
+            mine.silos.stored = mine.silos.stored + mine.refresh_resources[material]
+        end
+    end
+    change_page(6)
 end
 
 function refresh_state()
@@ -1321,7 +1347,7 @@ function refresh_state()
     local gamebuttonw, gamebuttonh = translatexy(0.115, 0.03)
     local wpadding, hpadding = translatexy(0.13,0.15)
     local _, barheight = translatexy(0.,0.05)
-    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = next_turn}}
+    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = prepare_turn}}
     Labels[6] ={}
     FirstMineButton = Buttons[6][1]
 
@@ -1345,6 +1371,10 @@ function refresh_state()
 
     Buttons[9] = {{ size=1, text="Back to Map", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=continuegame}}
     Labels[9] = {}
+
+    Buttons[10] = {{ size=1, text="GO TO NEXT TURN", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2*2, height = button_height2, call=enter_turn}}
+    Labels[10] = {}
+    HideTurnButton = Buttons[10][1]
 
     if love.filesystem.getInfo(SAVENAMEFILE) == nil then
         local names = {}
@@ -2006,9 +2036,18 @@ function love.draw()
             gfx.scale(scale, scale)
             gfx.draw(tile, xpad2/2/scale, ypad2/scale)
             gfx.pop()
-            gfx.print(material.."="..amount.."+"..string.format("%.3g",mine.refresh_resources[material]), xpad2, ypad2+fontpad/5)
+            gfx.print(material.."="..string.format("%.3g", amount).."+"..string.format("%.3g",mine.refresh_resources[material]), xpad2, ypad2+fontpad/5)
             ypad2 = ypad2 + ystep
         end
+        gfx.printf("Using "..string.format("%.3g", mine.silos.stored).." storage out of "..mine.silos.storage.." total\n(+"..mine.silos.storage-SILO_STORAGE.." storage by "..mine.silos.amount.." hydrophonic silos).",xpad2, ypad2, ScreenWidth-xpad2)
+        ypad2 = ypad2 + ystep
+        if mine.silos.overflow then
+            gfx.setColor(0, 0, 0.777, 1)
+            gfx.printf("OVERFLOWING",xpad2, ypad2+ystep/2, ScreenWidth-xpad2)
+        end
+    elseif State.leaf == 10 then
+        gfx.setColor(PREPCOLOR)
+        gfx.rectangle("fill", 0, 0, ScreenWidth, ScreenHeight)
     end
 
     for i=1,#Buttons[State.leaf] do
