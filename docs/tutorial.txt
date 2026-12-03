@@ -8,5 +8,6 @@ If you have storm activity and no metal, you need to survive until you can move 
 Every turn you can build roads to connect the mines for moving resources for example. Every structure like volcanoes, mountains and trees counts as road so you can move through even groups of them.
 
 If you want to reserve some space for metals which are much more scarce, avoid having trees or animals in the vicinity of your mine so metals can use the reserves. Otherwise they quickly overflow.
+Volcano storage bases (only sulphur resources) are good as you can simply use all the sulphur you get for building storage silos and transfer crap away from other mines into them. 
 
 Right now there exists building a wonder victory and collect a thousand of each metal in one mine victory!

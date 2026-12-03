@@ -1176,6 +1176,8 @@ local function process_dialog()
             newmine()
         elseif args[1] == "nm" then
             newmine()
+        elseif args[1] == "t" then
+            enter_turn()
         end
     end
 end
@@ -1259,7 +1261,7 @@ end
 
 
 function prepare_turn()
-    PREPCOLOR = {math.random(), math.random(), math.random(), 1}
+    PrepColor = {math.random(), math.random(), math.random(), 1}
     change_page(10)
 end
 
@@ -2053,7 +2055,7 @@ function love.draw()
             gfx.printf("OVERFLOWING",xpad2, ypad2+ystep/2, ScreenWidth-xpad2)
         end
     elseif State.leaf == 10 then
-        gfx.setColor(PREPCOLOR)
+        gfx.setColor(PrepColor)
         gfx.rectangle("fill", 0, 0, ScreenWidth, ScreenHeight)
     end
 
@@ -2125,7 +2127,7 @@ function love.draw()
         gfx.print(Save.gamename, ScreenWidth/2.0 - SmallFont:getWidth(Save.gamename)/2.0, theheight/2.0-SmallFont:getHeight(Save.gamename)/2.0)
     end
 
-    print_to_debug(ScreenWidth.."x"..ScreenHeight..", vsync="..love.window.getVSync()..", fps="..love.timer.getFPS()..", mem="..string.format("%.3f", collectgarbage("count")/1000.0).."MB, check1="..check1..", check2="..check2..", check3="..check3..", check4="..check4)
+    print_to_debug(ScreenWidth.."x"..ScreenHeight..", vsync="..love.window.getVSync()..", fps="..love.timer.getFPS()..", mem="..format_number(collectgarbage("count")/1000.0,DECIMALS).."MB, check1="..check1..", check2="..check2..", check3="..check3..", check4="..check4)
 
     gfx.setCanvas()
     gfx.setColor(1, 1, 1, 1)
