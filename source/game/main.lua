@@ -45,6 +45,8 @@ SAVENAMEFILE = "savenames"
 OPTIONSFILE = "options"
 SAVEFILEAMOUNT = 11
 
+NEXT_TURN_WAIT_SEC = 120
+
 PLANET_AMOUNT = 20
 planet_properties = {
     { name="Solar System", levels={} },
@@ -186,14 +188,6 @@ local function load_file(save_number)
     Save = lume.deserialize(love.data.decompress("string", COMPRESSION, contents))
 end
 
-local function table_len(t)
-    local n = 0
-    for _ in pairs(t) do
-        n = n + 1
-    end
-    return n
-end
-
 local function clamp(val, lower, upper)
     if val < lower then return lower end
     if val > upper then return upper end
@@ -251,7 +245,7 @@ end
 
 local function find_hoovered_button(x, y)
     State.hoover = 0
-    local len = table_len(Buttons[State.leaf])
+    local len = #Buttons[State.leaf]
     for i=1,len do
         local button = Buttons[State.leaf][i]
         if x > button.x and x < button.x + button.width and y > button.y and y < button.y + button.height then
@@ -1258,7 +1252,7 @@ end
 
 
 function next_turn()
-    if not 1 then return end
+    change_page(10)
 end
 
 function refresh_state()
