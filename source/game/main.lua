@@ -131,8 +131,6 @@ for i=1, #pieces do
     end
 end
 
-HELP_TEXT = 'REPORTING BUGS\n\n\nPlease report bugs at\n1. Github issues at https://github.com/Skorpion1337/thousand-oaks/issues\n2. Shoutbox at https://tinyurl.com/1000oakz\n\n\nSOMETHING ABOUT CLUTTER\n\n\nLook at folder %APPDATA%/LOVE to save some space! \nThis folder is for starting directly from code.\n \n\nAnd look at folder %APPDATA%/gamename(eg. thousandoaks) or simply %APPDATA%/game. \nThis folder is for starting from the compiled executable.\n\n\nIn Linux look for these\n$XDG_DATA_HOME/love/ or ~/.local/share/love/\nlove may be replaced by gamename(eg. thousandoaks) or simply "game"\n\n\nIf you corrupt your settings and the game looks wonky, try deleting\nthe "options" file so it is regenerated to its default values.\n\n\nAND NOW FOR LICENSES\n\n\nAdditional licenses not mentioned in the license file in the game folder \nand folder love in the source distribution\n\n\nThis game\nby Skorpion1337\ntinyurl.com/1000oakz\nGPLv3\nhttps://www.gnu.org/licenses/gpl-3.0.html\n\n\n----Libraries----\n\n\nlume\nA collection of functions for Lua, geared towards game development.\nUsing it for serializing data before compression.\nhttps://github.com/rxi/lume\nMIT \n--\n-- lume\n--\n-- Copyright (c) 2020 rxi\n--\n-- Permission is hereby granted, free of charge, to any person obtaining a copy of\n-- this software and associated documentation files (the "Software"), to deal in\n-- the Software without restriction, including without limitation the rights to\n-- use, copy, modify, merge, publish, distribute, sublicense, and/or sell copies\n-- of the Software, and to permit persons to whom the Software is furnished to do\n-- so, subject to the following conditions:\n--\n-- The above copyright notice and this permission notice shall be included in all\n-- copies or substantial portions of the Software.\n--\n-- THE SOFTWARE IS PROVIDED "AS IS", WITHOUT WARRANTY OF ANY KIND, EXPRESS OR\n-- IMPLIED, INCLUDING BUT NOT LIMITED TO THE WARRANTIES OF MERCHANTABILITY,\n-- FITNESS FOR A PARTICULAR PURPOSE AND NONINFRINGEMENT. IN NO EVENT SHALL THE\n-- AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER\n-- LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,\n-- OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE\n-- SOFTWARE.\n--\n\n\n----Graphics----\n\n\nBackground love potion - graphics/potion.jpg\nhttps://en.wikipedia.org/wiki/File:Filtre_d%27Amour.jpg\nFrom user https://commons.wikimedia.org/wiki/User:Arnaud_25 - Arnaud_25\nCreative Commons Attribution-Share Alike 4.0 International\nhttps://creativecommons.org/licenses/by-sa/4.0/\n\n\nFrozen Lake winter terrain and water tiles - eg. graphics/terrain/1\nSome of them have been touched to fit different temperature states\nhttps://opengameart.org/content/frozen-lake-lpc\nFrom user https://opengameart.org/users/zapaper - Peter\nCredits to http://www.buko-studios.com/ Commissioned by PlayCraft: www.playcraftapp.com\nCC-BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\n\n\n16x16 Overworld Tiles used to create volcano - graphics/terrain/volcano.png\nAnd also mountain - terrain/mountain.png\nAnd also forest tiles - eg. graphics/terrain/1\nhttps://opengameart.org/content/16x16-overworld-tiles\nFrom user https://opengameart.org/users/sharm - Lanea Zimmerman\nCC-BY 4.0\nhttps://creativecommons.org/licenses/by/4.0/\n\n\nWhispers of Avalon: Desert Tileset  - eg. graphics/terrain/6\nAlso touched to create more desert tiles\nhttps://opengameart.org/content/whispers-of-avalon-desert-tileset\nFrom user https://opengameart.org/users/leonard-pabin - Leonard pabin, Ali-G\nCC-BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\n\n\nWhispers of Avalon: Grassland Tileset - graphics/terrain/5/ground1.png\nhttps://opengameart.org/content/whispers-of-avalon-grassland-tileset\nFrom user https://opengameart.org/users/leonard-pabin - Leonard pabin\nCC-BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\n\n\n17 Grass Tiles - graphics/terrain/ various\nhttps://opengameart.org/content/17-grass-tiles\nFrom user https://opengameart.org/users/hawkadium - Hawkadium\nCC-BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\n\n\n32x32 (and 16x16) RPG Tiles--Forest and some Interior Tiles - graphics/ various forests\nhttps://opengameart.org/content/32x32-and-16x16-rpg-tiles-forest-and-some-interior-tiles\nStephen Challener and the Open Surge team ( http://opensnc.sourceforge.net), \nhosted by OpenGameArt.org\nhttps://opengameart.org/users/redshrike\nCC-BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\n\n\nRandom RPG Icons Part 1 - used as blood and sulfur icons for example\nhttps://opengameart.org/content/random-rpg-icons-part-1\nFrom user https://opengameart.org/users/horrorpen - HorrorPen\nCC-BY 3.0\nhttps://creativecommons.org/licenses/by/3.0/\n\n\nRPG Crafting Material Icons - used as leather and other resources\nhttps://opengameart.org/content/rpg-crafting-material-icons\nFrom user https://opengameart.org/users/bizmasterstudios - Michael Williams\nCC-BY 4.0\nhttps://creativecommons.org/licenses/by/4.0/'
-
 check1 = ""
 check2 = ""
 check3 = ""
@@ -148,6 +146,8 @@ local lume = require("lib.lume")
 local utf8 = require("utf8")
 
 love.filesystem.setIdentity(IDENT)
+
+HELP_TEXT, _ = love.filesystem.read("additional_help.txt")
 
 local gfx = love.graphics
 
@@ -165,10 +165,10 @@ local function load_victories()
     Victories = lume.deserialize(love.data.decompress("string", COMPRESSION, contents))
 end
 
-local function add_victories()
+--[[local function add_victories()
     Victories = Victories + 1
     save_victories()
-end
+end]]--
 
 local function savefile(save_number)
     local compressed = love.data.compress("string", COMPRESSION, lume.serialize(Save), COMPRESSION_LEVEL)
@@ -375,7 +375,7 @@ end
 function StarGen.generateAlienName()
     local name = ""
     local syllableCount = math.random(2, 3)
-    for i = 1, syllableCount do
+    for _ = 1, syllableCount do
         local part = StarGen.randomChoice(StarGen.consonants):upper() .. StarGen.randomChoice(StarGen.vowels)
         if math.random() > 0.4 then
             part = part .. StarGen.randomChoice(StarGen.consonants)
@@ -420,7 +420,7 @@ end
 function PlanetGen.generateAlienWord()
     local name = ""
     local syllableCount = math.random(2, 3)
-    for i = 1, syllableCount do
+    for _ = 1, syllableCount do
         local part = PlanetGen.randomChoice(PlanetGen.consonants):upper() .. PlanetGen.randomChoice(PlanetGen.vowels)
         if math.random() > 0.4 then
             part = part .. PlanetGen.randomChoice(PlanetGen.consonants)
@@ -710,7 +710,7 @@ local function generate_map()
     if water_tile_n > 0 then
         local visited = {}
         local tiles = 0
-        local breakout_limit = false
+        local breakout_limit
         local draw_tiles = tiles_with_prefix("water")
         repeat
             local width = math.floor(MAP_SIZE*random_float(MIN_LAKE_SIZE, MAX_LAKE_SIZE))
@@ -753,7 +753,7 @@ local function generate_map()
     local mountain_tile = tiles_with_prefix("mountain")[1]
     local volcano_tile = tiles_with_prefix("volcano")[1]
     if amount_of_mountains > 0 then
-        for i = 1, amount_of_mountains do
+        for _ = 1, amount_of_mountains do
             local mountain = {}
             local free
             local used = {}
@@ -813,11 +813,11 @@ local function generate_map()
             end
         end
     end
-    local free_lookup = {}
+    local free_lookup_mountains = {}
     for x = 1, MAP_SIZE do
         for y = 1, MAP_SIZE do
             if not visited[get_index(x, y, MAP_SIZE)] then
-                free_lookup[#free_lookup+1] = {x=x,y=y}
+                free_lookup_mountains[#free_lookup_mountains +1] = { x=x, y=y}
             end
         end
     end
@@ -842,7 +842,7 @@ local function generate_map()
     local amount_of_trees = forest_ratio*free_tiles/final_mean*0.1
 
     if amount_of_trees > 0 then
-        for i=1, amount_of_trees do
+        for _ =1, amount_of_trees do
             local tree = {}
             local free
             local used = {}
@@ -851,15 +851,15 @@ local function generate_map()
             repeat
                 local noise
                 repeat
-                    noise = make_noise_veg(#free_lookup)
+                    noise = make_noise_veg(#free_lookup_mountains)
                 until not used[noise]
                 used[noise] = true  -- this should be done when it checks that it fits not immediately, but it works
-                free = free_lookup[noise]
+                free = free_lookup_mountains[noise]
 
                 local index = math.random(#all_pieces)
                 -- Add noise: shift by -1, 0, or +1
-                local noise = math.random(-1, 1)
-                local targetIndex = clamp(index + noise, 1, #all_pieces)
+                local noise2 = math.random(-1, 1)
+                local targetIndex = clamp(index + noise2, 1, #all_pieces)
 
                 piece = all_pieces[targetIndex]
                 tree.size = math.random(piece.size_min, piece.size_max)
@@ -900,28 +900,28 @@ local function generate_map()
         end
     end
 
-    local all_pieces = {}
-    local forests = find_pieces_with_prefix("forest")
-    for i=1, #forests do
-        all_pieces[#all_pieces+1] = forests[i]
+    local all_pieces_tree = {}
+    local forests2 = find_pieces_with_prefix("forest")
+    for i=1, #forests2 do
+        all_pieces_tree[#all_pieces_tree +1] = forests2[i]
     end
-    local trees = find_pieces_with_prefix("tree")
-    for i=1, #trees do
-        all_pieces[#all_pieces+1] = trees[i] --2.33 with 3 and 2.25 with 4
+    local trees2 = find_pieces_with_prefix("tree")
+    for i=1, #trees2 do
+        all_pieces_tree[#all_pieces_tree +1] = trees2[i] --2.33 with 3 and 2.25 with 4
     end
     local mountains = find_pieces_with_prefix("mountain")
     for i=1, #mountains do
-        all_pieces[#all_pieces+1] = mountains[i] --2.33 with 3 and 2.25 with 4
+        all_pieces_tree[#all_pieces_tree +1] = mountains[i] --2.33 with 3 and 2.25 with 4
     end
     local volcanos = find_pieces_with_prefix("volcano")
     for i=1, #volcanos do
-        all_pieces[#all_pieces+1] = volcanos[i] --2.33 with 3 and 2.25 with 4
+        all_pieces_tree[#all_pieces_tree +1] = volcanos[i] --2.33 with 3 and 2.25 with 4
     end
-    local sum_of_means = 0
-    for i=1, #all_pieces do
-        sum_of_means = sum_of_means + mean_value({all_pieces[i].size_min, all_pieces[i].size_max})
+    local sum_of_means2 = 0
+    for i=1, #all_pieces_tree do
+        sum_of_means2 = sum_of_means2 + mean_value({ all_pieces_tree[i].size_min, all_pieces_tree[i].size_max})
     end
-    local final_mean = sum_of_means / #all_pieces
+    local final_mean2 = sum_of_means2 / #all_pieces_tree
 
     local count = 0
     for _ in pairs(Save.structure_locations) do
@@ -929,7 +929,7 @@ local function generate_map()
     end
 
     -- may not be perfect
-    local monster_amount = math.floor(MAX_MONSTERS*count*final_mean^2/MonsterSide^2)
+    local monster_amount = math.floor(MAX_MONSTERS*count* final_mean2 ^2/MonsterSide^2)
     monster_amount = math.min(MAX_MONSTERS*count, monster_amount)
     monster_amount = calculate_property_ratio("Biodiversity") * monster_amount
 
@@ -1068,12 +1068,12 @@ local function show_dialog(type, params)
         DialogPrompt.text = "Give the window scale percentage from the screen ["..MINIMUM_SCREEN_SCALE.."-100], please."
     elseif type == "change_window_x" then
         local x, _ = love.window.getDesktopDimensions()
-        local max = x-ScreenWidth
-        DialogPrompt.text = "Give the window X position on the screen [0-"..max.."], please."
+        local max_val = x-ScreenWidth
+        DialogPrompt.text = "Give the window X position on the screen [0-".. max_val .."], please."
     elseif type == "change_window_y" then
         local _, y = love.window.getDesktopDimensions()
-        local max = y-ScreenHeight
-        DialogPrompt.text = "Give the window Y position on the screen [0-"..max.."], please."
+        local max_val = y-ScreenHeight
+        DialogPrompt.text = "Give the window Y position on the screen [0-".. max_val .."], please."
     elseif type == "build_mine" then
         DialogPrompt.text = "Give the name for this bold mining venture, please."
     elseif type == "admin_tools" then
@@ -1259,8 +1259,8 @@ function refresh_state()
 
 
     local newgamebuttonw, newgamebuttonh = translatexy(0.25, 0.07)
-    local newbuttonstartw, newbuttonstarth = translatexy(0.5, 0.3)
-    local wt, newgamebuttonpadding = translatexy(0.5, 0.02)
+    local _, newbuttonstarth = translatexy(0.5, 0.3)
+    local _, newgamebuttonpadding = translatexy(0.5, 0.02)
 
     Buttons = {{}}
     Labels = {{}}
@@ -1268,8 +1268,8 @@ function refresh_state()
     Labels[1] ={}
 
     local newbuttonwidth, newbuttonheight = translatexy(0.23,0.05)
-    local paddingx, paddingy = translatexy(0.01,0.01)
-    local startpaddingx, startpaddingy = translatexy(0.1,0.1)
+    local _, paddingy = translatexy(0.01,0.01)
+    local _, startpaddingy = translatexy(0.1,0.1)
     Buttons[2] = {
         {size=1, text="Generate Star Map", x = 0, y = startpaddingy, width = newbuttonwidth, height=newbuttonheight, call = generate_planets},
         {size=1, text="Start Mining on Planet", x = 0, y = 1*newbuttonheight+1*paddingy+startpaddingy, width = newbuttonwidth, height=newbuttonheight, call = start_game},
@@ -1281,7 +1281,7 @@ function refresh_state()
     Buttons[3] = {{}}
     local buttonwidth, buttonheight = translatexy(0.33, 0.05)
     local continuebuttonx, continuebuttony = translatexy(0.115, 0.035)
-    local buttonpadding, __ = translatexy(0.01, 0)
+    local buttonpadding, _ = translatexy(0.01, 0)
     for i = 1, SAVEFILEAMOUNT do
         Buttons[3][i] = {size=1, text="Empty MAP File "..i, x = continuebuttonx, y = continuebuttony+buttonheight*i+buttonpadding*i, width = buttonwidth, height=buttonheight, call = save_file}
     end
@@ -1298,7 +1298,7 @@ function refresh_state()
     Labels[4] ={}
 
     local helpbuttonw, helpbuttonh = translatexy(0.3, 0.07)
-    local helpbuttonstartx, helpbuttonstarty = translatexy(0, 0.1)
+    local _, helpbuttonstarty = translatexy(0, 0.1)
     local centeredx = ScreenWidth/2.0-helpbuttonw/2.0
     Buttons[5] = {{size=1, text="Back to Main", x = centeredx, y = helpbuttonstarty, width = helpbuttonw, height=helpbuttonh, call = backtomain}, {size=1, text="Scroll Up", x = centeredx, y = helpbuttonstarty+helpbuttonh, width = helpbuttonw, height=helpbuttonh, call = scrollhelpup}, {size=1, text="Scroll Down", x = centeredx, y = helpbuttonstarty+10*helpbuttonh, width = helpbuttonw, height=helpbuttonh, call = scrollhelpdown}}
     Labels[5] ={}
@@ -1319,16 +1319,16 @@ function refresh_state()
     DialogEntry = Labels[7][2]
     DialogPrompt = Labels[7][1]
 
-    local button_width, button_height = translatexy(0.2, 0.1)
-    local padding, _ = translatexy(0.077, 0)
-    Buttons[8] = {{size=1, text="Cancel", x = padding, y = ScreenHeight-button_height*1.5, width = button_width, height = button_height, call=menu_cancel_options}, {size=1, text="Save", x = padding+1.1*button_width, y = ScreenHeight-button_height*1.5, width = button_width, height = button_height, call=menu_save_options}, {size=1, text="Reset", x = padding+2*1.1*button_width, y = ScreenHeight-button_height*1.5, width = button_width, height = button_height, call=menu_reset_options}, {size=2, text="Window Scale Percentage: 50", x = padding, y = button_height*5, width = button_width*1.1, height = button_height/2, call=menu_change_window_scale}, {size=2, text="Window X Position: 50", x = padding, y = button_height*6.2, width = button_width*1.1, height = button_height/2, call=menu_change_window_x}, {size=2, text="Window Y Position: 50", x = padding, y = button_height*7.4, width = button_width*1.1, height = button_height/2, call=menu_change_window_y}}
+    local button_width2, button_height2 = translatexy(0.2, 0.1)
+    local padding2, _ = translatexy(0.077, 0)
+    Buttons[8] = { { size=1, text="Cancel", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=menu_cancel_options}, { size=1, text="Save", x = padding2 +1.1* button_width2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=menu_save_options}, { size=1, text="Reset", x = padding2 +2*1.1* button_width2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=menu_reset_options}, { size=2, text="Window Scale Percentage: 50", x = padding2, y = button_height2 *5, width = button_width2 *1.1, height = button_height2 /2, call=menu_change_window_scale}, { size=2, text="Window X Position: 50", x = padding2, y = button_height2 *6.2, width = button_width2 *1.1, height = button_height2 /2, call=menu_change_window_x}, { size=2, text="Window Y Position: 50", x = padding2, y = button_height2 *7.4, width = button_width2 *1.1, height = button_height2 /2, call=menu_change_window_y}}
     Labels[8] = {}
 
     WindowScaleButton = Buttons[8][4]
     WindowXButton = Buttons[8][5]
     WindowYButton = Buttons[8][6]
 
-    Buttons[9] = {{size=1, text="Back to Map", x = padding, y = ScreenHeight-button_height*1.5, width = button_width, height = button_height, call=continuegame}}
+    Buttons[9] = {{ size=1, text="Back to Map", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=continuegame}}
     Labels[9] = {}
 
     if love.filesystem.getInfo(SAVENAMEFILE) == nil then
@@ -1380,7 +1380,7 @@ function love.keypressed(key)
     end
 end
 
-function love.keyreleased(key, scancode, isrepeat)
+function love.keyreleased(key, _, _)
     if key == "escape" then
         if State.leaf == 1 then
             quitmessage()
@@ -1402,7 +1402,7 @@ local function print_to_debug(text)
     end
 end
 
-function love.mousemoved(x, y, dx, dy, istouch )
+function love.mousemoved(x, y, _, _, _)
     find_hoovered_button(x, y)
     Currentx, Currenty = x,y
 end
@@ -1446,8 +1446,8 @@ function love.load()
         end
     end
 
-    local info = love.filesystem.getInfo(VICTORY_FILE)
-    if not info then
+    local info2 = love.filesystem.getInfo(VICTORY_FILE)
+    if not info2 then
         Victories = 0
         save_victories()
     else
@@ -1593,7 +1593,7 @@ function love.load()
     State.helppadding = ScreenWidth*0.2*0.1
 end
 
-function love.mousepressed(x, y, button, istouch, presses)
+function love.mousepressed(x, y, _, _, _)
     if State.leaf == 2 then
         for i=#Save.planets, 1, -1 do
             local xpos, ypos = calculate_planet_pos(i, State.star_of_dawn:getWidth(), State.star_of_dawn:getHeight(), State.star_of_dawn_scale)
@@ -1606,7 +1606,7 @@ function love.mousepressed(x, y, button, istouch, presses)
     end
 end
 
-function love.mousereleased(x, y, button, istouch, presses)
+function love.mousereleased(x, y, button, _, _)
     local max_width = 1 / TILERATIO
     local max_height = (1 / TILERATIO)/SCREENRATIO
     local mouse_x = x/ScreenWidth*max_width --math.floor these later with the shenanigans
@@ -1615,7 +1615,7 @@ function love.mousereleased(x, y, button, istouch, presses)
         if State.leaf == 3 or State.leaf == 4 then
             Buttons[State.leaf][State.hoover].call(State.hoover)
         elseif State.leaf == 6 and Buttons[State.leaf][State.hoover] == FirstMineButton and Save.BuiltFirst == true then
-            local a = 0 -- luacheck: ignore
+            local _ = 0
         else
             Buttons[State.leaf][State.hoover].call()
         end
@@ -1802,24 +1802,23 @@ function love.draw()
             gfx.draw(State.new_machine, xstart/scale, (ScreenHeight/3+round*2+ypadcollect)/scale)
             gfx.pop()
             gfx.push()
-            local scale = State.star_of_dawn_scale
-            gfx.scale(scale,scale)
+            local scale2 = State.star_of_dawn_scale
+            gfx.scale(scale2, scale2)
             for i=1, PLANET_AMOUNT do
-                local planet = Save.planets[i]
-                local x, y = calculate_planet_pos(i, State.star_of_dawn:getWidth(), State.star_of_dawn:getHeight(), scale)
+                local x, y = calculate_planet_pos(i, State.star_of_dawn:getWidth(), State.star_of_dawn:getHeight(), scale2)
                 gfx.setColor(temperature_colors[property_level("Temperature",i)])
                 gfx.draw(State.star_of_dawn, x*ScreenWidth, y*ScreenHeight)
             end
             gfx.pop()
             gfx.push()
-            local scale = ScreenWidth/State.aim:getWidth()*0.05
-            gfx.scale(scale, scale)
+            local scale3 = ScreenWidth/State.aim:getWidth()*0.05
+            gfx.scale(scale3, scale3)
             gfx.setColor(1, 1, 1)
-            local planet = Save.planets[Save.PlanetChoice]
+            local planet2 = Save.planets[Save.PlanetChoice]
             local offsetx, offsety = translatexy(0.0025,0.03)
             gfx.draw(State.aim,
-                    Buttons[2][1].width/scale-offsetx/scale+planet.x*(ScreenWidth/scale-Buttons[2][1].width/scale-offsetx/scale-State.aim:getWidth()),
-                    planet.y*(ScreenHeight/scale-offsety/scale-State.aim:getHeight()) )
+                    Buttons[2][1].width/ scale3 -offsetx/ scale3 + planet2.x*(ScreenWidth/ scale3 -Buttons[2][1].width/ scale3 -offsetx/ scale3 -State.aim:getWidth()),
+                    planet2.y*(ScreenHeight/ scale3 -offsety/ scale3 -State.aim:getHeight()) )
             gfx.pop()
         end
     elseif State.leaf == 3 then
@@ -1851,7 +1850,7 @@ function love.draw()
         gfx.draw(State.helpbg, 0, 0)
         gfx.pop()
         gfx.setColor(0.72,0.59,0.33)
-        local beyondbuttonw, beyondbuttonh = translatexy(0.2, 0.2)
+        local beyondbuttonw, _ = translatexy(0.2, 0.2)
         gfx.rectangle("fill", Buttons[State.leaf][2].x-beyondbuttonw, Buttons[State.leaf][2].y+Buttons[State.leaf][2].height, Buttons[State.leaf][2].width+ 2*beyondbuttonw, Buttons[State.leaf][3].y-(Buttons[State.leaf][2].y+Buttons[State.leaf][2].height))
         gfx.setColor(1,1,1)
         gfx.rectangle("line", Buttons[State.leaf][2].x-beyondbuttonw, Buttons[State.leaf][2].y+Buttons[State.leaf][2].height, Buttons[State.leaf][2].width+ 2*beyondbuttonw, Buttons[State.leaf][3].y-(Buttons[State.leaf][2].y+Buttons[State.leaf][2].height))
@@ -1873,7 +1872,7 @@ function love.draw()
         for x=Save.mapx-MaxPieceSize,Save.mapx+max_width+1 do
             for y=Save.mapy-MaxPieceSize,Save.mapy+max_height+1 do
                 gfx.push()
-                local structure = nil
+                local structure
                 if Save.structure_locations[get_index(x, y, MAP_SIZE)] ~= nil then
                     structure = Save.structures[Save.structure_locations[get_index(x, y, MAP_SIZE)]]
                     local tile = Tiles[structure.tile][Save.TemperatureLevel]
@@ -1918,15 +1917,15 @@ function love.draw()
                     gfx.print(Save.structures[mine_loc].name, xloc, yloc)
                     gfx.pop()
                     gfx.setColor(1,1,1,1)
-                    local xloc = (x-Save.mapx)*TILERATIO*ScreenWidth
-                    local yloc = (y-Save.mapy+MineSide-1)*TILERATIO*ScreenWidth
+                    local xloc2 = (x-Save.mapx)*TILERATIO*ScreenWidth
+                    local yloc2 = (y-Save.mapy+MineSide-1)*TILERATIO*ScreenWidth
                     for material in pairs(Save.structures[mine_loc].refresh_resources) do
                         gfx.push()
                         local tile = ResourceIcons[material]
-                        local scale = ScreenWidth/tile:getWidth()*TILERATIO*1.337
-                        gfx.scale(scale, scale)
-                        gfx.draw(tile, xloc/scale, yloc/scale)
-                        xloc = xloc + tile:getWidth()*scale
+                        local scale2 = ScreenWidth/tile:getWidth()*TILERATIO*1.337
+                        gfx.scale(scale2, scale2)
+                        gfx.draw(tile, xloc2 / scale2, yloc2 / scale2)
+                        xloc2 = xloc2 + tile:getWidth()* scale2
                         gfx.pop()
                     end
                 end
@@ -1936,17 +1935,16 @@ function love.draw()
             gfx.push()
             local xpos = math.floor(Currentx/ScreenWidth*max_width-MineSide/2+0.5)
             local ypos = math.floor(Currenty/ScreenHeight*max_height-MineSide/2+0.5)
-            local scale = ScreenWidth/MineTile:getWidth()*TILERATIO*MineSide
-            gfx.scale(scale, scale)
+            local scale2 = ScreenWidth/MineTile:getWidth()*TILERATIO*MineSide
+            gfx.scale(scale2, scale2)
             gfx.setColor(1, 1, 1, 1)
-            gfx.draw(MineTile, xpos*TILERATIO*ScreenWidth/scale, ypos*TILERATIO*ScreenWidth/scale)
+            gfx.draw(MineTile, xpos*TILERATIO*ScreenWidth/ scale2, ypos*TILERATIO*ScreenWidth/ scale2)
             gfx.pop()
             gfx.push()
             gfx.setColor(1, 1, 1, 0.5)
             local original = love.graphics.getLineWidth()
             local line_size,_ = translatexy(LINE_SIZE, 0)
             gfx.setLineWidth(line_size)
-            local bounds = MaxPieceSize+1
             gfx.line(
                     (xpos-MaxPieceSize)*TILERATIO*ScreenWidth, (ypos-MaxPieceSize)*TILERATIO*ScreenWidth,
                     (xpos+MineSide+MaxPieceSize)*TILERATIO*ScreenWidth, (ypos-MaxPieceSize)*TILERATIO*ScreenWidth,
