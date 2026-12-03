@@ -47,6 +47,7 @@ SAVEFILEAMOUNT = 11
 
 NEXT_TURN_WAIT_SEC = 120
 SILO_STORAGE = 150
+DECIMALS = 3
 
 PLANET_AMOUNT = 20
 planet_properties = {
@@ -268,7 +269,7 @@ local function generate_refresh_resources(mine)
                     and structure.y+structure.size <= mine.y+mine.size+MaxPieceSize then
                     for material, amount in pairs(structure.refresh_resources) do
                         mine.refresh_resources[material] = (mine.refresh_resources[material] or 0) + amount
-                        mine.log = mine.log..structure.name.." gave "..string.format("%.3g", amount).." "..material.."\n"
+                        mine.log = mine.log..structure.name.." gave "..format_number(amount,DECIMALS).." "..material.."\n"
                     end
                     if structure.connected_monster then
                         local monster = Save.structures[structure.connected_monster]
@@ -1281,6 +1282,12 @@ function enter_turn()
     change_page(6)
 end
 
+function format_number(num, decimalplaces)
+    local str = string.format("%."..decimalplaces.."f", num)
+    -- strip trailing zeros, then strip the decimal point if nothing follows it
+    return (str:gsub("0+$", ""):gsub("%.$", ""))
+end
+
 function refresh_state()
     love.window.setMode(ScreenWidth, ScreenHeight, {resizable = false, borderless = true, y=ScreenY, x=ScreenX})
 
@@ -2036,10 +2043,10 @@ function love.draw()
             gfx.scale(scale, scale)
             gfx.draw(tile, xpad2/2/scale, ypad2/scale)
             gfx.pop()
-            gfx.print(material.."="..string.format("%.3g", amount).."+"..string.format("%.3g",mine.refresh_resources[material]), xpad2, ypad2+fontpad/5)
+            gfx.print(material.."="..format_number(amount,DECIMALS).."+"..format_number(mine.refresh_resources[material],DECIMALS), xpad2, ypad2+fontpad/5)
             ypad2 = ypad2 + ystep
         end
-        gfx.printf("Using "..string.format("%.3g", mine.silos.stored).." storage out of "..mine.silos.storage.." total\n(+"..mine.silos.storage-SILO_STORAGE.." storage by "..mine.silos.amount.." hydrophonic silos).",xpad2, ypad2, ScreenWidth-xpad2)
+        gfx.printf("Using "..format_number(mine.silos.stored,DECIMALS).." storage out of "..format_number(mine.silos.storage,DECIMALS).." total\n(+"..format_number(mine.silos.storage-SILO_STORAGE, DECIMALS).." storage by "..format_number(mine.silos.amount,DECIMALS).." hydrophonic silos).",xpad2, ypad2, ScreenWidth-xpad2)
         ypad2 = ypad2 + ystep
         if mine.silos.overflow then
             gfx.setColor(0, 0, 0.777, 1)
