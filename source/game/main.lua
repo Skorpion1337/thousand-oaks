@@ -1171,6 +1171,7 @@ local function process_dialog()
         Save.BuildingMine = nil
         ActionOn = nil
     elseif State.dialog_type == "admin_tools" then
+        ActionOn = nil
         local args = split(DialogEntry.text)
         if args[1] == "quit" then
             quitmessage()
@@ -1200,6 +1201,8 @@ local function end_dialog(ok_press, cancel_press)
     elseif cancel_press then
         if State.dialog_type == "build_mine" then
             Save.BuildingMine = nil
+            ActionOn = nil
+        elseif State.dialog_type == "admin_tools" then
             ActionOn = nil
         end
     end
@@ -1427,7 +1430,10 @@ end
 
 function love.keypressed(key)
     if key == "tab" then
-        show_dialog("admin_tools")
+        if not ActionOn then
+            ActionOn = true
+            show_dialog("admin_tools")
+        end
     elseif State.leaf == 7 then
         if key == "backspace" then
             local byteoffset = utf8.offset(DialogEntry.text, -1)
@@ -1695,7 +1701,10 @@ function love.mousereleased(x, y, button, _, _)
             love.window.minimize()
         end
     elseif x >= ScreenWidth/2-SmallFont:getWidth(Save.gamename)/2 and x <= ScreenWidth/2 + SmallFont:getWidth(Save.gamename)/2 and y >= math.max(ScreenHeight*BANNERH/2-SmallFont:getHeight(Save.gamename)/2, 0) and y < ScreenHeight*BANNERH/2+SmallFont:getHeight(Save.gamename)/2 then
-        show_dialog("admin_tools")
+        if not ActionOn then
+            ActionOn = true
+            show_dialog("admin_tools")
+        end
     elseif State.leaf == 6 then
         if button == 1 and Save.BuildingMine then
             local xpos = math.floor(x/ScreenWidth*max_width-MineSide/2+0.5)
