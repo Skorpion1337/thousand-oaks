@@ -147,7 +147,7 @@ local utf8 = require("utf8")
 
 love.filesystem.setIdentity(IDENT)
 
-HELP_TEXT, _ = love.filesystem.read("additional_help.txt")
+local HELP_TEXT, _ = love.filesystem.read("additional_help.txt")
 
 local gfx = love.graphics
 
@@ -1145,6 +1145,10 @@ local function process_dialog()
             if not mine.resources then mine.resources = {} end
 
             generate_refresh_resources(mine)
+            --for material, amount in pairs(mine.resources) do
+            --    if amount == 0 then
+--                  mine.resources[material] = nil
+            --end
 
             Save.mine_locations[get_index(minex, miney, MAP_SIZE)] = #Save.structures+1
             Save.structures[#Save.structures+1] = mine
@@ -1235,8 +1239,8 @@ local function save_file(i)
     end
 end
 
-function open_mine(pos)
-    State.ChosenMine = pos
+function open_mine(mine)
+    State.ChosenMine = mine
     change_page(9)
 end
 
@@ -1694,7 +1698,7 @@ function love.mousereleased(x, y, button, _, _)
             for xp=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
                 for yp=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
                     if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
-                        open_mine(Save.mine_locations[get_index(xp,yp,MAP_SIZE)])
+                        open_mine(Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]])
                         break
                     end
                 end
@@ -1977,7 +1981,7 @@ function love.draw()
         gfx.rectangle("fill", 0, 0, ScreenWidth, ScreenHeight)
         gfx.setColor(0, 0, 0, 1)
         local xpad, _ = translatexy(0.6, 0)
-        gfx.printf(Save.structures[State.ChosenMine].log, xpad, ScreenHeight/4, ScreenWidth-xpad)
+        gfx.printf(State.ChosenMine.log, xpad, ScreenHeight/4, ScreenWidth-xpad)
     end
 
     for i=1,#Buttons[State.leaf] do
