@@ -1154,9 +1154,13 @@ local function process_dialog()
                 mine.resources[material] = (mine.resources[material] or 0)
             end
 
+            if not Save.mines then Save.mines = {} end
+            Save.mines[#Save.mines+1] = mine -- there's xy checkup and then there's simple list
             Save.mine_locations[get_index(minex, miney, MAP_SIZE)] = #Save.structures+1
             Save.structures[#Save.structures+1] = mine
             Save.BuiltFirst = true
+            Save.BuildingMine = nil
+        else
             Save.BuildingMine = nil
         end
     elseif State.dialog_type == "admin_tools" then
@@ -1175,27 +1179,31 @@ local function process_dialog()
     end
 end
 
-local function end_dialog(accepted)
-    State.dialog_type = nil
-    State.dialog_param = nil
+local function end_dialog(ok_press, cancel_press)
     if not ignore_return_from_dialog then
         change_page(State.dialog_leaf, true)
     end
     ignore_return_from_dialog = nil
-    if accepted then -- construct State.dialog_build[#State.dialog_build+1] until do it all from it at the last nest or use the values in it between these calls
+    if ok_press then -- construct State.dialog_build[#State.dialog_build+1] until do it all from it at the last nest or use the values in it between these calls
         if State.dialog_type == "first_nest" then
             show_dialog("second_nest")
         end
+    elseif cancel_press then
+        if State.dialog_type == "build_mine" then
+            Save.BuildingMine = nil
+        end
     end
+    State.dialog_type = nil
+    State.dialog_param = nil
 end
 
 local function dialog_accept()
     process_dialog()
-    end_dialog(true)
+    end_dialog(true, _)
 end
 
 local function dialog_cancel()
-    end_dialog()
+    end_dialog(false, true)
 end
 
 local function menu_cancel_options()
@@ -1246,6 +1254,11 @@ end
 function open_mine(mine)
     State.ChosenMine = mine
     change_page(9)
+end
+
+
+function next_turn()
+    if not 1 then return end
 end
 
 function refresh_state()
@@ -1314,7 +1327,7 @@ function refresh_state()
     local gamebuttonw, gamebuttonh = translatexy(0.115, 0.03)
     local wpadding, hpadding = translatexy(0.13,0.15)
     local _, barheight = translatexy(0.,0.05)
-    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}}
+    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = next_turn}}
     Labels[6] ={}
     FirstMineButton = Buttons[6][1]
 
