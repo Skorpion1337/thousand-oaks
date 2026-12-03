@@ -1145,10 +1145,14 @@ local function process_dialog()
             if not mine.resources then mine.resources = {} end
 
             generate_refresh_resources(mine)
-            --for material, amount in pairs(mine.resources) do
-            --    if amount == 0 then
---                  mine.resources[material] = nil
-            --end
+            for material, amount in pairs(mine.resources) do
+                if amount == 0 then
+                    mine.resources[material] = nil
+                end
+            end
+            for material, _ in pairs(mine.refresh_resources) do
+                mine.resources[material] = (mine.resources[material] or 0)
+            end
 
             Save.mine_locations[get_index(minex, miney, MAP_SIZE)] = #Save.structures+1
             Save.structures[#Save.structures+1] = mine
@@ -1982,6 +1986,22 @@ function love.draw()
         gfx.setColor(0, 0, 0, 1)
         local xpad, _ = translatexy(0.6, 0)
         gfx.printf(State.ChosenMine.log, xpad, ScreenHeight/4, ScreenWidth-xpad)
+        local mine = State.ChosenMine
+        gfx.setFont(SmallFont)
+        gfx.setColor(1, 1, 1, 1)
+        local xpad2, ypad2 = translatexy(0.05, 0.1)
+        local ystep = SmallFont:getHeight("a")*1.5
+        local fontpad = SmallFont:getHeight("a")*1.5
+        for material, amount in pairs(mine.resources) do
+            gfx.push()
+            local tile = ResourceIcons[material]
+            local scale = ScreenWidth/tile:getWidth()*TILERATIO*1.337
+            gfx.scale(scale, scale)
+            gfx.draw(tile, xpad2/2/scale, ypad2/scale)
+            gfx.pop()
+            gfx.print(material.."="..amount.."+"..string.format("%.3g",mine.refresh_resources[material]), xpad2, ypad2+fontpad/5)
+            ypad2 = ypad2 + ystep
+        end
     end
 
     for i=1,#Buttons[State.leaf] do
