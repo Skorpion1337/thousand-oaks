@@ -153,6 +153,7 @@ Changers = {}
 
 local love = require("love")
 local binser = require("lib.binser")
+local lume = require("lib.lume")
 local utf8 = require("utf8")
 
 love.filesystem.setIdentity(IDENT)
@@ -165,15 +166,14 @@ local randomgen = love.math.newRandomGenerator()
 randomgen:setSeed(os.time())
 math.randomseed(os.time())
 
-function save_data(data, file)
-    --local compressed = love.data.compress("string", COMPRESSION, binser.serialize(data), COMPRESSION_LEVEL)
-    love.filesystem.write(file, binser.serialize(data))
+function save_data(file, data)
+    local compressed = love.data.compress("string", COMPRESSION, binser.serialize(data), COMPRESSION_LEVEL)
+    love.filesystem.write(file, compressed)
 end
 
 function load_data(file)
-    local contents, _ = binser.deserialize(love.filesystem.read(file))
-    --local read, _ = binser.deserialize(love.data.decompress("string", COMPRESSION, contents))
-    return contents
+    local read, _ = binser.deserialize(love.data.decompress("string", COMPRESSION, love.filesystem.read(file)))
+    return read[1]
 end
 
 local function save_victories()
@@ -1027,11 +1027,11 @@ local function reset_options()
 end
 
 local function save_options()
-    love.filesystem.write(OPTIONSFILE, tostring(DEFSCREENSPACE)..DELIMITER..tostring(ScreenX)..DELIMITER..tostring(ScreenY))
+    save_data(tostring(DEFSCREENSPACE)..DELIMITER..tostring(ScreenX)..DELIMITER..tostring(ScreenY), OPTIONSFILE)
 end
 
 local function load_option_values()
-    local contents, _ = love.filesystem.read(OPTIONSFILE)
+    local contents = load_data(OPTIONSFILE)
     contents = split(contents, DELIMITER)
     DEFSCREENSPACE = tonumber(contents[1])
     set_screen_dimension()
@@ -1615,7 +1615,7 @@ local function clearFilesExceptProtected(dir) --add manually, right now VERSION_
 end
 
 local function reset_dirs()
-    love.filesystem.write(VERSION_FILE, VERSION)
+    save_data(VERSION, VERSION_FILE)
     clearFilesExceptProtected()
 end
 
@@ -1624,7 +1624,7 @@ function love.load()
     if not info then
         reset_dirs()
     else
-        local contained_version = love.filesystem.read(VERSION_FILE)
+        local contained_version = load_data(VERSION_FILE)
         if contained_version ~= VERSION then
             reset_dirs()
         end
