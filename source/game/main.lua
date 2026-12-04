@@ -143,7 +143,7 @@ Save.PlanetsGenerated = false
 Save.Loaded = false
 Save.MapGenerated = false
 
-local ActionOn = nil -- actions set this flag so no new action starts !!! !!!
+local ActionOn -- actions set this flag so no new action starts !!! !!!
 
 --local fast_func, fast_func2 --declare fast later declared globals here !!! !!!
 
@@ -1278,17 +1278,13 @@ end
 function enter_turn()
     for i=1, #Save.mines do
         local mine = Save.mines[i]
-        for material, amount in pairs(mine.resources) do
-            local total = 0
-            for _, amount_total in pairs(mine.resources) do
-                total = total + amount_total
-            end
-            if total >= mine.silos.storage then
+        for material, amount in pairs(mine.refresh_resources) do
+            if mine.silos.stored >= mine.silos.storage then
                 mine.silos.overflow = true
                 break
             end
-            mine.resources[material] = amount + mine.refresh_resources[material]
-            mine.silos.stored = mine.silos.stored + mine.refresh_resources[material]
+            mine.resources[material] = mine.resources[material] + amount
+            mine.silos.stored = mine.silos.stored + amount
         end
     end
     change_page(6)
@@ -2063,7 +2059,11 @@ function love.draw()
             gfx.scale(scale, scale)
             gfx.draw(tile, xpad2/2/scale, ypad2/scale)
             gfx.pop()
-            gfx.print(material.."="..format_number(amount,DECIMALS).."+"..format_number(mine.refresh_resources[material],DECIMALS), xpad2, ypad2+fontpad/5)
+            local string = material.."="..format_number(amount,DECIMALS)
+            if mine.refresh_resources[material] then
+                string = string.."+"..format_number(mine.refresh_resources[material],DECIMALS)
+            end
+            gfx.print(string, xpad2, ypad2+fontpad/5)
             ypad2 = ypad2 + ystep
         end
         gfx.printf("Using "..format_number(mine.silos.stored,DECIMALS).." storage out of "..format_number(mine.silos.storage,DECIMALS).." total\n(+"..format_number(mine.silos.storage-SILO_STORAGE, DECIMALS).." storage by "..format_number(mine.silos.amount,DECIMALS).." hydrophonic silos).",xpad2, ypad2, ScreenWidth-xpad2)
