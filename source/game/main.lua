@@ -1838,13 +1838,23 @@ function love.mousereleased(x, y, button, _, _)
                 ActionOn = true
                 show_dialog("admin_tools")
             end
-        elseif button == 1 then
-            for xp=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
-                for yp=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
-                    if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
-                        open_mine(Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]])
-                        break
+        elseif State.leaf == 6 then
+            if button == 1 then
+                local found
+                if not found then
+                    for xp=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
+                        for yp=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
+                            if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
+                                open_mine(Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]])
+                                found = true
+                            end
+                            if found then break end
+                        end
+                        if found then break end
                     end
+                end
+                if not found then
+                    local _ = 0
                 end
             end
         end
