@@ -701,6 +701,11 @@ local function generate_map()
 
     local ground_tiles = tiles_with_prefix("ground")
     Save.map={}
+    Save.roads = {}
+    for x =1, MAP_SIZE do
+        Save.roads[x] = {}
+    end
+
     for x=1, MAP_SIZE do
         Save.map[x] = {}
         for y=1, MAP_SIZE do
@@ -808,10 +813,11 @@ local function generate_map()
             Save.structure_locations[get_index(free.x, free.y, MAP_SIZE)] = #Save.structures+1
             Save.structures[#Save.structures+1] = mountain
 
-            for x=free.x, math.min(MAP_SIZE,free.x+mountain.size) do
-                for y=free.y, math.min(MAP_SIZE,free.y+mountain.size) do
+            for x=free.x, math.min(MAP_SIZE,free.x+mountain.size-1) do
+                for y=free.y, math.min(MAP_SIZE,free.y+mountain.size-1) do
                     visited[get_index(x, y, MAP_SIZE)] = true
                     free_tiles = free_tiles - 1
+                    addRoad(x,y)
                 end
             end
         end
@@ -894,10 +900,11 @@ local function generate_map()
             Save.structure_locations[get_index(free.x, free.y, MAP_SIZE)] = #Save.structures+1
             Save.structures[#Save.structures+1] = tree
 
-            for x=free.x, math.min(MAP_SIZE,free.x+tree.size) do
-                for y=free.y, math.min(MAP_SIZE,free.y+tree.size) do
+            for x=free.x, math.min(MAP_SIZE,free.x+tree.size-1) do
+                for y=free.y, math.min(MAP_SIZE,free.y+tree.size-1) do
                     visited[get_index(x, y, MAP_SIZE)] = true
                     free_tiles = free_tiles - 1
+                    addRoad(x,y)
                 end
             end
         end
@@ -1162,6 +1169,12 @@ local function process_dialog()
             mine.silos.storage = SILO_STORAGE
             mine.silos.amount = 0
 
+            for x=mine.x, mine.x+mine.size-1 do
+                for y=mine.y, mine.y+mine.size-1 do
+                    addRoad(x,y)
+                end
+            end
+
             if not Save.mines then Save.mines = {} end
             Save.mines[#Save.mines+1] = mine -- there's xy checkup and then there's simple list
             Save.mine_locations[get_index(minex, miney, MAP_SIZE)] = #Save.structures+1
@@ -1185,6 +1198,12 @@ local function process_dialog()
             newmine()
         elseif args[1] == "t" then
             enter_turn()
+        elseif args[1] == "road" then
+            if not ShowRoad then
+                ShowRoad = true
+            else
+                ShowRoad = nil
+            end
         end
     end
 end
@@ -1294,6 +1313,75 @@ function format_number(num, decimalplaces)
     local str = string.format("%."..decimalplaces.."f", num)
     -- strip trailing zeros, then strip the decimal point if nothing follows it
     return (str:gsub("0+$", ""):gsub("%.$", ""))
+end
+
+-- Function to check if two roads are connected
+function areRoadsConnected(roads, startX, startY, targetX, targetY)
+    -- 1. Verify that both start and target are actually roads
+    if not roads[startX] or not roads[startX][startY] then return false end
+    if not roads[targetX] or not roads[targetX][targetY] then return false end
+
+    -- If start and target are the same place
+    if startX == targetX and startY == targetY then return true end
+
+    -- 2. Initialize the queue for BFS
+    local queue = {}
+    local head = 1
+    local tail = 1
+
+    -- Track visited coordinates to avoid infinite loops
+    local visited = {}
+    local function markVisited(x, y)
+        if not visited[x] then visited[x] = {} end
+        visited[x][y] = true
+    end
+
+    local function isVisited(x, y)
+        return visited[x] and visited[x][y]
+    end
+
+    -- Push the starting position into the queue
+    queue[tail] = {x = startX, y = startY}
+    tail = tail + 1
+    markVisited(startX, startY)
+
+    -- Possible movement directions (Up, Down, Left, Right)
+    local directions = {
+        {x = 0, y = 1},   -- North
+        {x = 0, y = -1},  -- South
+        {x = 1, y = 0},   -- East
+        {x = -1, y = 0}   -- West
+    }
+
+    -- 3. Run the BFS loop
+    while head < tail do
+        local current = queue[head]
+        head = head + 1
+
+        -- Check if we reached the target
+        if current.x == targetX and current.y == targetY then
+            return true
+        end
+
+        -- Check all 4 neighboring directions
+        for _, dir in ipairs(directions) do
+            local nx, ny = current.x + dir.x, current.y + dir.y
+
+            -- Check if the neighbor exists, is a road, and hasn't been visited yet
+            if roads[nx] and roads[nx][ny] and not isVisited(nx, ny) then
+                markVisited(nx, ny)
+                queue[tail] = {x = nx, y = ny}
+                tail = tail + 1
+            end
+        end
+    end
+
+    -- If the queue empties without finding the target, no path exists
+    return false
+end
+
+function addRoad(x, y)
+    Save.roads[x][y] = true
 end
 
 function refresh_state()
@@ -1580,6 +1668,15 @@ function love.load()
     for i = 1, stat_max do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/mine1.png")
     end
+    Tiles[#Tiles+1]={i = #Tiles+1, name="road1", obstacle = false}
+    for i = 1, stat_max do
+        Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/road1.png")
+    end
+    Tiles[#Tiles+1]={i = #Tiles+1, name="roadmarker", obstacle = false}
+    for i = 1, stat_max do
+        Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/roadmarker.png")
+    end
+
     MineSide = 3
     MineTile = Tiles[tiles_with_prefix("mine")[1]][1]
 
@@ -1998,6 +2095,20 @@ function love.draw()
                     end
                 end
             end
+        end
+        if ShowRoad then
+            local road_tile = Tiles[tiles_with_prefix("roadmarker")[1]][1]
+            gfx.push()
+            local normal_tile_scale = ScreenWidth/road_tile:getWidth()*TILERATIO
+            gfx.scale(normal_tile_scale, normal_tile_scale)
+            for x=Save.mapx-MaxPieceSize, Save.mapx+max_width+1 do
+                for y=Save.mapy-MaxPieceSize, Save.mapy+max_height+1 do
+                    if Save.roads[x][y] then
+                        gfx.draw(road_tile, (x-Save.mapx)*ScreenWidth*TILERATIO/ normal_tile_scale, (y-Save.mapy)*ScreenWidth*TILERATIO/ normal_tile_scale)
+                    end
+                end
+            end
+            gfx.pop()
         end
         if Save.BuildingMine then
             gfx.push()
