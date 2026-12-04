@@ -152,7 +152,7 @@ local ActionOn -- actions set this flag so no new action starts !!! !!!
 Changers = {}
 
 local love = require("love")
-local lume = require("lib.lume")
+local binser = require("lib.binser")
 local utf8 = require("utf8")
 
 love.filesystem.setIdentity(IDENT)
@@ -165,14 +165,23 @@ local randomgen = love.math.newRandomGenerator()
 randomgen:setSeed(os.time())
 math.randomseed(os.time())
 
+function save_data(data, file)
+    --local compressed = love.data.compress("string", COMPRESSION, binser.serialize(data), COMPRESSION_LEVEL)
+    love.filesystem.write(file, binser.serialize(data))
+end
+
+function load_data(file)
+    local contents, _ = binser.deserialize(love.filesystem.read(file))
+    --local read, _ = binser.deserialize(love.data.decompress("string", COMPRESSION, contents))
+    return contents
+end
+
 local function save_victories()
-    local compressed = love.data.compress("string", COMPRESSION, lume.serialize(Victories), COMPRESSION_LEVEL)
-    love.filesystem.write(VICTORY_FILE, compressed)
+    save_data(Victories, VICTORY_FILE)
 end
 
 local function load_victories()
-    local contents, _ = love.filesystem.read(VICTORY_FILE)
-    Victories = lume.deserialize(love.data.decompress("string", COMPRESSION, contents))
+    Victories = load_data(VICTORY_FILE)
 end
 
 --[[local function add_victories()
@@ -181,9 +190,7 @@ end
 end]]--
 
 local function savefile(save_number)
-    local compressed = love.data.compress("string", COMPRESSION, lume.serialize(Save), COMPRESSION_LEVEL)
-
-    love.filesystem.write(SAVEFILE..save_number, compressed)
+    save_data(Save, SAVEFILE..save_number)
 end
 
 local function debugbox(value)
@@ -191,9 +198,7 @@ local function debugbox(value)
 end
 
 local function load_file(save_number)
-    local contents, _ = love.filesystem.read(SAVEFILE..save_number)
-
-    Save = lume.deserialize(love.data.decompress("string", COMPRESSION, contents))
+    Save = load_data(SAVEFILE..save_number)
 end
 
 local function clamp(val, lower, upper)
@@ -324,7 +329,7 @@ local function save_n(n)
     for i = 1, SAVEFILEAMOUNT do
         names[i] = Buttons[3][i].text
     end
-    love.filesystem.write(SAVENAMEFILE, lume.serialize(names))
+    save_data(names, SAVENAMEFILE)
     debugbox("Saved slot "..n.."!")
 end
 
@@ -1202,7 +1207,13 @@ local function process_dialog()
         elseif args[1] == "nm" then
             newmine()
         elseif args[1] == "t" then
-            enter_turn()
+            if args[2] then
+                for _=1, tonumber(args[2]) do
+                    enter_turn()
+                end
+            else
+                enter_turn()
+            end
         elseif args[1] == "road" then
             if not ShowRoad then
                 ShowRoad = true
@@ -1504,9 +1515,9 @@ function refresh_state()
         for n=1,SAVEFILEAMOUNT do
             names[n] = "Unloaded File "..n
         end
-        love.filesystem.write(SAVENAMEFILE, lume.serialize(names))
+        save_data(names,SAVENAMEFILE)
     end
-    local names = lume.deserialize(love.filesystem.read(SAVENAMEFILE))
+    local names = load_data(SAVENAMEFILE)
     for n=1, SAVEFILEAMOUNT do
         if names[n] == nil then
             names[n] = "Unloaded File"
@@ -1841,7 +1852,7 @@ function love.mousereleased(x, y, button, _, _)
         elseif State.leaf == 6 then
             if button == 1 then
                 local found
-                if not found then
+                if not found then -- luacheck: ignore
                     for xp=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
                         for yp=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
                             if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
