@@ -153,7 +153,6 @@ Changers = {}
 
 local love = require("love")
 local binser = require("lib.binser")
-local lume = require("lib.lume")
 local utf8 = require("utf8")
 
 love.filesystem.setIdentity(IDENT)
@@ -177,7 +176,7 @@ function load_data(file)
 end
 
 local function save_victories()
-    save_data(Victories, VICTORY_FILE)
+    save_data(VICTORY_FILE, Victories)
 end
 
 local function load_victories()
@@ -190,7 +189,7 @@ end
 end]]--
 
 local function savefile(save_number)
-    save_data(Save, SAVEFILE..save_number)
+    save_data(SAVEFILE..save_number, Save)
 end
 
 local function debugbox(value)
@@ -329,7 +328,7 @@ local function save_n(n)
     for i = 1, SAVEFILEAMOUNT do
         names[i] = Buttons[3][i].text
     end
-    save_data(names, SAVENAMEFILE)
+    save_data(SAVENAMEFILE, names)
     debugbox("Saved slot "..n.."!")
 end
 
@@ -1027,7 +1026,7 @@ local function reset_options()
 end
 
 local function save_options()
-    save_data(tostring(DEFSCREENSPACE)..DELIMITER..tostring(ScreenX)..DELIMITER..tostring(ScreenY), OPTIONSFILE)
+    save_data(OPTIONSFILE, tostring(DEFSCREENSPACE)..DELIMITER..tostring(ScreenX)..DELIMITER..tostring(ScreenY))
 end
 
 local function load_option_values()
@@ -1515,7 +1514,7 @@ function refresh_state()
         for n=1,SAVEFILEAMOUNT do
             names[n] = "Unloaded File "..n
         end
-        save_data(names,SAVENAMEFILE)
+        save_data(SAVENAMEFILE, names)
     end
     local names = load_data(SAVENAMEFILE)
     for n=1, SAVEFILEAMOUNT do
@@ -1615,7 +1614,7 @@ local function clearFilesExceptProtected(dir) --add manually, right now VERSION_
 end
 
 local function reset_dirs()
-    save_data(VERSION, VERSION_FILE)
+    save_data(VERSION_FILE, VERSION)
     clearFilesExceptProtected()
 end
 
