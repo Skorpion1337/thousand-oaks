@@ -1469,7 +1469,7 @@ function refresh_state()
     local gamebuttonw, gamebuttonh = translatexy(0.115, 0.03)
     local wpadding, hpadding = translatexy(0.13,0.15)
     local _, barheight = translatexy(0.,0.05)
-    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=2, text="Build Road x4 per turn", x = 0, y = 2*gamebuttonh+hpadding, width = gamebuttonw*1.337, height=gamebuttonh, call = build_road}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = prepare_turn}}
+    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=2, text="Build Road x4 per turn", x = 0, y = 2*gamebuttonh+hpadding, width = gamebuttonw*1.337, height=gamebuttonh, call = build_road}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = prepare_turn}}
     Labels[6] ={}
     FirstMineButton = Buttons[6][1]
     Changers.RoadButton = Buttons[6][3]
@@ -1833,76 +1833,78 @@ function love.mousereleased(x, y, button, _, _)
             else
                 love.window.minimize()
             end
-        end
-    elseif x >= ScreenWidth/2-SmallFont:getWidth(Save.gamename)/2 and x <= ScreenWidth/2 + SmallFont:getWidth(Save.gamename)/2 and y >= math.max(ScreenHeight*BANNERH/2-SmallFont:getHeight(Save.gamename)/2, 0) and y < ScreenHeight*BANNERH/2+SmallFont:getHeight(Save.gamename)/2 then
-        if not ActionOn then
-            ActionOn = true
-            show_dialog("admin_tools")
-        end
-    elseif State.leaf == 6 then
-        if button == 1 and Save.BuildingMine then
-            local xpos = math.floor(x/ScreenWidth*max_width-MineSide/2+0.5)
-            local ypos = math.floor(y/ScreenHeight*max_height-MineSide/2+0.5)
-            local minex = Save.mapx+xpos
-            local miney = Save.mapy+ypos
-
-            local water_tiles = tiles_with_prefix("water")
-            local no_obstacles = true
-            for xp=minex, minex+MineSide-1 do
-                for yp=miney, miney+MineSide-1 do
-                    if has_value(water_tiles, Save.map[get_index(xp, yp, MAP_SIZE)]) then
-                        no_obstacles = nil
-                    end
-                end
+        elseif x >= ScreenWidth/2-SmallFont:getWidth(Save.gamename)/2 and x <= ScreenWidth/2 + SmallFont:getWidth(Save.gamename)/2 and y >= math.max(ScreenHeight*BANNERH/2-SmallFont:getHeight(Save.gamename)/2, 0) and y < ScreenHeight*BANNERH/2+SmallFont:getHeight(Save.gamename)/2 then
+            if not ActionOn then
+                ActionOn = true
+                show_dialog("admin_tools")
             end
-            for xp=Save.mapx-MaxPieceSize, Save.mapx+max_width do
-                for yp=Save.mapy-MaxPieceSize, Save.mapy+max_height do
-                    if Save.structure_locations[get_index(xp,yp,MAP_SIZE)] then
-                        local structure = Save.structures[Save.structure_locations[get_index(xp,yp,MAP_SIZE)]]
-                        for i=0, structure.size-1 do
-                            for j=0, structure.size-1 do
-                                for minei=0, MineSide-1 do
-                                    for minej=0, MineSide-1 do
-                                        if minex+minei == xp+i and miney+minej == yp+j then
-                                            no_obstacles = nil
-                                        end
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-            for xp=Save.mapx-MaxPieceSize, Save.mapx+max_width do
-                for yp=Save.mapy-MaxPieceSize, Save.mapy+max_height do
-                    if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
-                        local structure = Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]]
-                        for i=0, structure.size-1 do
-                            for j=0, structure.size-1 do
-                                for minei=0, MineSide-1 do
-                                    for minej=0, MineSide-1 do
-                                        if minex+minei == xp+i and miney+minej == yp+j then
-                                            no_obstacles = nil
-                                        end
-                                    end
-                                end
-                            end
-                        end
-                    end
-                end
-            end
-            if not no_obstacles then
-                love.window.showMessageBox("Cannot build here", "Obstacle in the way", {"OK"}, "error", true)
-            else
-                show_dialog("build_mine", {x=xpos,y=ypos})
-            end
-        elseif button == 1 and not ActionOn then
+        elseif button == 1 then
             for xp=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
                 for yp=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
                     if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
                         open_mine(Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]])
                         break
                     end
+                end
+            end
+        end
+    elseif ActionOn then
+        if State.leaf == 6 then
+            if button == 1 and Save.BuildingMine then
+                local xpos = math.floor(x/ScreenWidth*max_width-MineSide/2+0.5)
+                local ypos = math.floor(y/ScreenHeight*max_height-MineSide/2+0.5)
+                local minex = Save.mapx+xpos
+                local miney = Save.mapy+ypos
+
+                local water_tiles = tiles_with_prefix("water")
+                local no_obstacles = true
+                for xp=minex, minex+MineSide-1 do
+                    for yp=miney, miney+MineSide-1 do
+                        if has_value(water_tiles, Save.map[get_index(xp, yp, MAP_SIZE)]) then
+                            no_obstacles = nil
+                        end
+                    end
+                end
+                for xp=Save.mapx-MaxPieceSize, Save.mapx+max_width do
+                    for yp=Save.mapy-MaxPieceSize, Save.mapy+max_height do
+                        if Save.structure_locations[get_index(xp,yp,MAP_SIZE)] then
+                            local structure = Save.structures[Save.structure_locations[get_index(xp,yp,MAP_SIZE)]]
+                            for i=0, structure.size-1 do
+                                for j=0, structure.size-1 do
+                                    for minei=0, MineSide-1 do
+                                        for minej=0, MineSide-1 do
+                                            if minex+minei == xp+i and miney+minej == yp+j then
+                                                no_obstacles = nil
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+                for xp=Save.mapx-MaxPieceSize, Save.mapx+max_width do
+                    for yp=Save.mapy-MaxPieceSize, Save.mapy+max_height do
+                        if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
+                            local structure = Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]]
+                            for i=0, structure.size-1 do
+                                for j=0, structure.size-1 do
+                                    for minei=0, MineSide-1 do
+                                        for minej=0, MineSide-1 do
+                                            if minex+minei == xp+i and miney+minej == yp+j then
+                                                no_obstacles = nil
+                                            end
+                                        end
+                                    end
+                                end
+                            end
+                        end
+                    end
+                end
+                if not no_obstacles then
+                    love.window.showMessageBox("Cannot build here", "Obstacle in the way", {"OK"}, "error", true)
+                else
+                    show_dialog("build_mine", {x=xpos,y=ypos})
                 end
             end
         end
