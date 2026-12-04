@@ -47,6 +47,8 @@ SAVEFILEAMOUNT = 11
 
 NEXT_TURN_WAIT_SEC = 120
 SILO_STORAGE = 150
+ROAD_PER_TURN = 4
+BuiltRoad = 0
 DECIMALS = 3
 
 PLANET_AMOUNT = 20
@@ -146,6 +148,8 @@ Save.MapGenerated = false
 local ActionOn -- actions set this flag so no new action starts !!! !!!
 
 --local fast_func, fast_func2 --declare fast later declared globals here !!! !!!
+
+Changers = {}
 
 local love = require("love")
 local lume = require("lib.lume")
@@ -702,9 +706,10 @@ local function generate_map()
     local ground_tiles = tiles_with_prefix("ground")
     Save.map={}
     Save.roads = {}
-    for x =1, MAP_SIZE do
+    for x =-MaxPieceSize, MAP_SIZE do
         Save.roads[x] = {}
     end
+    BuiltRoad = 0
 
     for x=1, MAP_SIZE do
         Save.map[x] = {}
@@ -1306,6 +1311,9 @@ function enter_turn()
             mine.silos.stored = mine.silos.stored + amount
         end
     end
+
+    BuiltRoad = 0
+
     change_page(6)
 end
 
@@ -1384,6 +1392,18 @@ function addRoad(x, y)
     Save.roads[x][y] = true
 end
 
+function build_road()
+    if not ActionOn then
+        ActionOn = true
+        BuildingRoad = true
+        Changers.RoadButton.text = "Stop building road"
+    elseif Changers.RoadButton.text == "Stop building road" then
+        Changers.RoadButton.text = "Build Road x4 per turn"
+        ActionOn = nil
+        BuildingRoad = nil
+    end
+end
+
 function refresh_state()
     love.window.setMode(ScreenWidth, ScreenHeight, {resizable = false, borderless = true, y=ScreenY, x=ScreenX})
 
@@ -1400,7 +1420,6 @@ function refresh_state()
     SmallFont = gfx.newFont(fontsize)
     fontsize, _ = translatexy(BIGFONT, 0)
     BigFont = gfx.newFont(fontsize)
-
 
     local newgamebuttonw, newgamebuttonh = translatexy(0.25, 0.07)
     local _, newbuttonstarth = translatexy(0.5, 0.3)
@@ -1450,9 +1469,10 @@ function refresh_state()
     local gamebuttonw, gamebuttonh = translatexy(0.115, 0.03)
     local wpadding, hpadding = translatexy(0.13,0.15)
     local _, barheight = translatexy(0.,0.05)
-    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = prepare_turn}}
+    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=2, text="Build Road x4 per turn", x = 0, y = 2*gamebuttonh+hpadding, width = gamebuttonw*1.337, height=gamebuttonh, call = build_road}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = prepare_turn}}
     Labels[6] ={}
     FirstMineButton = Buttons[6][1]
+    Changers.RoadButton = Buttons[6][3]
 
     State.dialog_width, State.dialog_height = translatexy(0.5, 0.4)
     local button_width, button_height = translatexy(0.115, 0.03)
@@ -1756,6 +1776,10 @@ function love.load()
 end
 
 function love.mousepressed(x, y, _, _, _)
+    local max_width = 1 / TILERATIO
+    local max_height = (1 / TILERATIO)/SCREENRATIO
+    local mouse_x = x/ScreenWidth*max_width --math.floor these later with the shenanigans
+    local mouse_y = y/ScreenHeight*max_height
     if State.leaf == 2 then
         for i=#Save.planets, 1, -1 do
             local xpos, ypos = calculate_planet_pos(i, State.star_of_dawn:getWidth(), State.star_of_dawn:getHeight(), State.star_of_dawn_scale)
@@ -1766,6 +1790,14 @@ function love.mousepressed(x, y, _, _, _)
             end
         end
     end
+    if State.leaf == 6 then
+        if ActionOn and BuildingRoad then
+            if BuiltRoad < ROAD_PER_TURN then
+                BuiltRoad = BuiltRoad +1
+                addRoad(Save.mapx+math.floor(mouse_x), Save.mapy+math.floor(mouse_y))
+            end
+        end
+    end
 end
 
 function love.mousereleased(x, y, button, _, _)
@@ -1773,25 +1805,34 @@ function love.mousereleased(x, y, button, _, _)
     local max_height = (1 / TILERATIO)/SCREENRATIO
     local mouse_x = x/ScreenWidth*max_width --math.floor these later with the shenanigans
     local mouse_y = y/ScreenHeight*max_height
-    if button == 1 and State.hoover > 0 then
-        if State.leaf == 3 or State.leaf == 4 then
-            Buttons[State.leaf][State.hoover].call(State.hoover)
-        elseif State.leaf == 6 and Buttons[State.leaf][State.hoover] == FirstMineButton and Save.BuiltFirst == true then
-            local _ = 0
-        else
-            Buttons[State.leaf][State.hoover].call()
+
+    local button_found
+    for _, item in pairs(Changers) do
+        if item == Buttons[State.leaf][State.hoover] then
+            button_found = true
         end
-    elseif x > ScreenWidth-ScreenHeight*BANNERH and x < ScreenWidth and y > 0 and y < ScreenHeight*BANNERH then
-        if State.hoover == -2 then
-            State.hoover = 0
-        else
-            quitmessage()
-        end
-    elseif x > ScreenWidth-2*ScreenHeight*BANNERH and x < ScreenWidth-ScreenHeight*BANNERH and y > 0 and y < ScreenHeight*BANNERH then
-        if State.hoover == -2 then
-            State.hoover = 0
-        else
-            love.window.minimize()
+    end
+    if not ActionOn or State.leaf == 7 or button_found then
+        if button == 1 and State.hoover > 0 then
+            if State.leaf == 3 or State.leaf == 4 then
+                Buttons[State.leaf][State.hoover].call(State.hoover)
+            elseif State.leaf == 6 and Buttons[State.leaf][State.hoover] == FirstMineButton and Save.BuiltFirst == true then
+                local _ = 0
+            else
+                Buttons[State.leaf][State.hoover].call()
+            end
+        elseif x > ScreenWidth-ScreenHeight*BANNERH and x < ScreenWidth and y > 0 and y < ScreenHeight*BANNERH then
+            if State.hoover == -2 then
+                State.hoover = 0
+            else
+                quitmessage()
+            end
+        elseif x > ScreenWidth-2*ScreenHeight*BANNERH and x < ScreenWidth-ScreenHeight*BANNERH and y > 0 and y < ScreenHeight*BANNERH then
+            if State.hoover == -2 then
+                State.hoover = 0
+            else
+                love.window.minimize()
+            end
         end
     elseif x >= ScreenWidth/2-SmallFont:getWidth(Save.gamename)/2 and x <= ScreenWidth/2 + SmallFont:getWidth(Save.gamename)/2 and y >= math.max(ScreenHeight*BANNERH/2-SmallFont:getHeight(Save.gamename)/2, 0) and y < ScreenHeight*BANNERH/2+SmallFont:getHeight(Save.gamename)/2 then
         if not ActionOn then
@@ -1855,7 +1896,7 @@ function love.mousereleased(x, y, button, _, _)
             else
                 show_dialog("build_mine", {x=xpos,y=ypos})
             end
-        elseif button == 1 then
+        elseif button == 1 and not ActionOn then
             for xp=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
                 for yp=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
                     if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
@@ -2034,6 +2075,18 @@ function love.draw()
                 gfx.pop()
             end
         end
+        local road_tile = Tiles[tiles_with_prefix("road")[1]][1]
+        gfx.push()
+        local normal_tile_scale = ScreenWidth/road_tile:getWidth()*TILERATIO
+        gfx.scale(normal_tile_scale, normal_tile_scale)
+        for x=Save.mapx-MaxPieceSize, Save.mapx+max_width+1 do
+            for y=Save.mapy-MaxPieceSize, Save.mapy+max_height+1 do
+                if Save.roads[x][y] then
+                    gfx.draw(road_tile, (x-Save.mapx)*ScreenWidth*TILERATIO/ normal_tile_scale, (y-Save.mapy)*ScreenWidth*TILERATIO/ normal_tile_scale)
+                end
+            end
+        end
+        gfx.pop()
         for x=Save.mapx-MaxPieceSize,Save.mapx+max_width+1 do
             for y=Save.mapy-MaxPieceSize,Save.mapy+max_height+1 do
                 gfx.push()
@@ -2097,14 +2150,14 @@ function love.draw()
             end
         end
         if ShowRoad then
-            local road_tile = Tiles[tiles_with_prefix("roadmarker")[1]][1]
+            local road_marker = Tiles[tiles_with_prefix("roadmarker")[1]][1]
             gfx.push()
-            local normal_tile_scale = ScreenWidth/road_tile:getWidth()*TILERATIO
-            gfx.scale(normal_tile_scale, normal_tile_scale)
+            local normal_tile_scale2 = ScreenWidth/ road_marker:getWidth()*TILERATIO
+            gfx.scale(normal_tile_scale2, normal_tile_scale2)
             for x=Save.mapx-MaxPieceSize, Save.mapx+max_width+1 do
                 for y=Save.mapy-MaxPieceSize, Save.mapy+max_height+1 do
                     if Save.roads[x][y] then
-                        gfx.draw(road_tile, (x-Save.mapx)*ScreenWidth*TILERATIO/ normal_tile_scale, (y-Save.mapy)*ScreenWidth*TILERATIO/ normal_tile_scale)
+                        gfx.draw(road_marker, (x-Save.mapx)*ScreenWidth*TILERATIO/ normal_tile_scale2, (y-Save.mapy)*ScreenWidth*TILERATIO/ normal_tile_scale2)
                     end
                 end
             end
