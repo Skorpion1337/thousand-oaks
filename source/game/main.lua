@@ -40,7 +40,7 @@ BUTTONNORMALCOLOR = {0.5,0.5,0.5}
 
 SAVEFILE = "savefile" -- +n
 COMPRESSION = "zlib"
-COMPRESSION_LEVEL = 5
+COMPRESSION_LEVEL = 6
 SAVENAMEFILE = "savenames"
 OPTIONSFILE = "options"
 SAVEFILEAMOUNT = 11
@@ -1801,10 +1801,14 @@ function love.mousepressed(x, y, _, _, _)
         end
     end
     if State.leaf == 6 then
-        if ActionOn and BuildingRoad then
-            if BuiltRoad < ROAD_PER_TURN then
-                BuiltRoad = BuiltRoad +1
-                addRoad(Save.mapx+math.floor(mouse_x), Save.mapy+math.floor(mouse_y))
+        if ActionOn then
+            if BuildingRoad and State.hoover == 0 then
+                local xpos = Save.mapx+math.floor(mouse_x)
+                local ypos = Save.mapy+math.floor(mouse_y)
+                if BuiltRoad < ROAD_PER_TURN and not Save.roads[xpos][ypos] then
+                    BuiltRoad = BuiltRoad +1
+                    addRoad(xpos, ypos)
+                end
             end
         end
     end
