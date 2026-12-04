@@ -315,7 +315,7 @@ local function change_page(n, ignore_old_leaf)
 end
 
 local function continuegame()
-    if Save.Loaded == true then
+    if Save.Loaded then
         change_page(6)
     end
 end
@@ -477,9 +477,11 @@ local function generate_planets()
                 local base_index = math.random(1, max_levels)
 
                 local offset = 0
+                ---@diagnostic disable-next-line
                 if math.noise then-- luacheck: ignore
                     -- Pass BOTH the planet ID and property index 'j' into 2D noise.
                     -- Multiplying 'j' by a larger number (like 10.0) breaks the table-order link!
+                    ---@diagnostic disable-next-line
                     local noise_val = math.noise(i * 1.2, j * 10.0)-- luacheck: ignore
                     offset = math.floor(noise_val * 3) -- shifts between -3 and +3
                 end
@@ -726,12 +728,14 @@ local function generate_map()
     local water_tile_n = water_ratio * MAP_SIZE * MAP_SIZE
     if water_tile_n > 0 then
         local visited = {}
+        ---@diagnostic disable-next-line
         local tiles = 0
         local breakout_limit
         local draw_tiles = tiles_with_prefix("water")
         repeat
             local width = math.floor(MAP_SIZE*random_float(MIN_LAKE_SIZE, MAX_LAKE_SIZE))
-            local height = math.floor(MAP_SIZE*random_float(MIN_LAKE_SIZE, MAX_LAKE_SIZE))
+            local height = math.floor(MAP_SIZE * random_float(MIN_LAKE_SIZE, MAX_LAKE_SIZE))
+            ---@diagnostic disable-next-line
             tiles, visited, breakout_limit = generate_lake(
                     math.random(-width,MAP_SIZE+width),
                     math.random(-height,MAP_SIZE+height),
@@ -965,9 +969,11 @@ local function generate_map()
         local base_index = math.random(1, #keys)
 
         local offset = 0
+        ---@diagnostic disable-next-line
         if math.noise then-- luacheck: ignore
             -- Note: passing a random base_index to math.noise makes it act like random numbers.
             -- If you want true smooth noise wandering, use a persistent counter/time variable instead!
+            ---@diagnostic disable-next-line
             offset = math.floor(math.noise(base_index) * 3)-- luacheck: ignore
         end
 
@@ -1644,10 +1650,12 @@ function love.load()
 
     local gradientData = love.image.newImageData(2, 1, 'rgba8', '\200\200\200' .. '\255' .. '\050\050\050' .. '\255')
     State.button_bg = gfx.newImage(gradientData)
+    ---@diagnostic disable-next-line
     State.button_bg:setFilter('linear', 'linear')
 
     gradientData = love.image.newImageData(2, 1, 'rgba8', '\050\050\050' .. '\255' .. '\200\200\200' .. '\255')
     State.button_bg_hover = gfx.newImage(gradientData)
+    ---@diagnostic disable-next-line
     State.button_bg_hover:setFilter('linear', 'linear')
 
     State.button_bg_quad = gfx.newQuad(0.5, 0, 1, 1, 2, 1)
@@ -1885,7 +1893,7 @@ function love.mousereleased(x, y, button, _, _)
                 for xp=minex, minex+MineSide-1 do
                     for yp=miney, miney+MineSide-1 do
                         if has_value(water_tiles, Save.map[get_index(xp, yp, MAP_SIZE)]) then
-                            no_obstacles = nil
+                            no_obstacles = false
                         end
                     end
                 end
@@ -1898,7 +1906,7 @@ function love.mousereleased(x, y, button, _, _)
                                     for minei=0, MineSide-1 do
                                         for minej=0, MineSide-1 do
                                             if minex+minei == xp+i and miney+minej == yp+j then
-                                                no_obstacles = nil
+                                                no_obstacles = false
                                             end
                                         end
                                     end
@@ -1916,7 +1924,7 @@ function love.mousereleased(x, y, button, _, _)
                                     for minei=0, MineSide-1 do
                                         for minej=0, MineSide-1 do
                                             if minex+minei == xp+i and miney+minej == yp+j then
-                                                no_obstacles = nil
+                                                no_obstacles = false
                                             end
                                         end
                                     end
@@ -2269,11 +2277,11 @@ function love.draw()
 
     for i=1,#Buttons[State.leaf] do
         local button = Buttons[State.leaf][i]
-        local continue = true
+        local gothrough = true
         if button == FirstMineButton and Save.BuiltFirst then
-            continue = false
+            gothrough  = false
         end
-        if continue then
+        if gothrough then
             local width, height
             if button.size == 1 then
                 gfx.setFont(BigFont)
