@@ -49,10 +49,10 @@ NEXT_TURN_WAIT_SEC = 120
 SILO_STORAGE = 150
 ROAD_PER_TURN = 4
 BuiltRoad = 0
-DECIMALS = 3
+DECIMALS = 2
 
 PLANET_AMOUNT = 20
-planet_properties = {
+Planet_properties = {
     { name="Solar System", levels={} },
     { name="Planet", levels={} },
     { name="", levels={} },
@@ -66,12 +66,12 @@ planet_properties = {
     { name="Storm Activity", levels={"Calm", "Mild", "Variable", "Active", "Violent", "Furious", "Apocalyptic"} }
 }
 local function property_level(name, planet)
-    level=nil
+    local level=nil
     if planet == nil then
         planet = Save.PlanetChoice
     end
-    for i=1, #planet_properties do
-        if planet_properties[i].name == name then
+    for i=1, #Planet_properties do
+        if Planet_properties[i].name == name then
             level = Save.planets[planet][i].level
             break
         end
@@ -83,8 +83,8 @@ local function get_planet_name(planet)
         planet = Save.PlanetChoice
     end
     local level_name
-    for i=1, #planet_properties do
-        if planet_properties[i].name == "Planet" then
+    for i=1, #Planet_properties do
+        if Planet_properties[i].name == "Planet" then
             level_name = Save.planets[planet][i].level_name
             break
         end
@@ -246,7 +246,7 @@ end
 
 
 local function tiles_with_prefix(prefix)
-    tiles = {}
+    local tiles = {}
     for i = 1, #Tiles do
         if string.sub(Tiles[i].name,1,string.len(prefix)) == prefix then
             tiles[#tiles+1] = i
@@ -463,17 +463,17 @@ local function generate_planets()
     Save.planets = {}
     for i=1,PLANET_AMOUNT do
         local planet = {}
-        for j=1,#planet_properties do
+        for j=1,#Planet_properties do
             planet[j] = {}
-            planet[j].name = planet_properties[j].name
-            if planet_properties[j].name == "Solar System" then
+            planet[j].name = Planet_properties[j].name
+            if Planet_properties[j].name == "Solar System" then
                 planet[j].level_name = StarGen.generateSystemName()
-            elseif planet_properties[j].name == "Planet" then
+            elseif Planet_properties[j].name == "Planet" then
                 planet[j].level_name = PlanetGen.generateName()
-            elseif planet_properties[j].name == "" then
+            elseif Planet_properties[j].name == "" then
                 planet[j].level_name = ""
             else
-                local max_levels = #planet_properties[j].levels
+                local max_levels = #Planet_properties[j].levels
                 local base_index = math.random(1, max_levels)
 
                 local offset = 0
@@ -488,7 +488,7 @@ local function generate_planets()
 
                 local severity_level = math.max(1, math.min(base_index + offset, max_levels))
 
-                planet[j].level_name=planet_properties[j].levels[severity_level]
+                planet[j].level_name=Planet_properties[j].levels[severity_level]
                 planet[j].level = severity_level
             end
         end
@@ -1018,8 +1018,8 @@ local function generate_map()
 end
 
 local function calculate_planet_pos(i, x, y, scale)
-    posx = (Buttons[2][1].width/scale+Save.planets[i].x*(ScreenWidth/scale-Buttons[2][1].width/scale-x))/ScreenWidth
-    posy = (Save.planets[i].y*(ScreenHeight/scale-y))/ScreenHeight
+    local posx = (Buttons[2][1].width/scale+Save.planets[i].x*(ScreenWidth/scale-Buttons[2][1].width/scale-x))/ScreenWidth
+    local posy = (Save.planets[i].y*(ScreenHeight/scale-y))/ScreenHeight
     return posx, posy
 end
 
@@ -1999,8 +1999,8 @@ function love.draw()
         gfx.pop()
     elseif State.leaf == 2 then
         gfx.push()
-        scalex = ScreenWidth/State.horsehead_nebula:getWidth()
-        scaley = ScreenHeight/State.horsehead_nebula:getHeight()
+        local scalex = ScreenWidth/State.horsehead_nebula:getWidth()
+        local scaley = ScreenHeight/State.horsehead_nebula:getHeight()
         gfx.scale(scalex, scaley)
         gfx.draw(State.horsehead_nebula, 0, 0)
         gfx.pop()
