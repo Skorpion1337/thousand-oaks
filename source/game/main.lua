@@ -25,6 +25,7 @@ MAP_SIZE = 300
 MAX_LAKE_SIZE = 0.1*200/MAP_SIZE
 MIN_LAKE_SIZE = 0.2*200/MAP_SIZE
 MAPSPEEDSEC = 0.01
+FLASHSEC = 0.25
 MAX_VOLCANO = 0.04
 MAX_VEGETATION = 0.3
 MAX_MONSTERS = 0.6
@@ -1321,15 +1322,17 @@ function PrepareTurn()
 end
 
 function EnterTurn()
-    for i=1, #Save.mines do
-        local mine = Save.mines[i]
-        for material, amount in pairs(mine.refresh_resources) do
-            if mine.silos.stored >= mine.silos.storage then
-                mine.silos.overflow = true
-                break
+    if Save.mines then
+        for i=1, #Save.mines do
+            local mine = Save.mines[i]
+            for material, amount in pairs(mine.refresh_resources) do
+                if mine.silos.stored >= mine.silos.storage then
+                    mine.silos.overflow = true
+                    break
+                end
+                mine.resources[material] = mine.resources[material] + amount
+                mine.silos.stored = mine.silos.stored + amount
             end
-            mine.resources[material] = mine.resources[material] + amount
-            mine.silos.stored = mine.silos.stored + amount
         end
     end
 
@@ -1650,8 +1653,8 @@ function love.load()
 
     Save.planets = {}
 
-    State = { leaf = 1, old_leaf = 1, dialog_type = nil, dialog_param=nil, dialog_build = nil, hoover = 0, logo = gfx.newImage("graphics/logo.png"), logo2 = gfx.newImage("graphics/logo2.png"), button_bg = nil, button_bg_quad = nil, button_bg_hover = nil, bg_tile = gfx.newImage("graphics/bg_tile.png"), banner = gfx.newImage("graphics/banner.png"), bannerx = gfx.newImage("graphics/red.png"), bannerm = gfx.newImage("graphics/yellow.png"), red_crystal = gfx.newImage("graphics/crystal.png"), helpbg = gfx.newImage("graphics/forest.png"), helppadding = 0, savedhelpprefix=0, xprefix=0, yprefix=0, lovepotion=gfx.newImage("graphics/potion.jpg"), sulphur_mining = gfx.newImage("graphics/sulphur_mining_PD.jpg"), horsehead_nebula = gfx.newImage("graphics/horsehead_PD.jpg"), new_machine = gfx.newImage("graphics/new_machine.png"), star_of_dawn = gfx.newImage("graphics/star_of_dawn.png"), star_of_dawn_scale = 0, aim = gfx.newImage("graphics/aim.png"), mainmenubgs = {}, mainmenubgslocation = {}, mainmenubgsamount= 10, mainmenurepeat = 10, dialog_width = 0, dialog_height = 0}
-    Timers = {map=MAPSPEEDSEC}
+    State = { leaf = 1, old_leaf = 1, dialog_type = nil, dialog_param=nil, dialog_build = nil, hoover = 0, logo = gfx.newImage("graphics/logo.png"), logo2 = gfx.newImage("graphics/logo2.png"), button_bg = nil, button_bg_quad = nil, button_bg_hover = nil, bg_tile = gfx.newImage("graphics/bg_tile.png"), banner = gfx.newImage("graphics/banner.png"), bannerx = gfx.newImage("graphics/red.png"), bannerm = gfx.newImage("graphics/yellow.png"), red_crystal = gfx.newImage("graphics/crystal.png"), helpbg = gfx.newImage("graphics/forest.png"), helppadding = 0, savedhelpprefix=0, xprefix=0, yprefix=0, lovepotion=gfx.newImage("graphics/potion.jpg"), sulphur_mining = gfx.newImage("graphics/sulphur_mining_PD.jpg"), horsehead_nebula = gfx.newImage("graphics/horsehead_PD.jpg"), new_machine = gfx.newImage("graphics/new_machine.png"), star_of_dawn = gfx.newImage("graphics/star_of_dawn.png"), star_of_dawn_scale = 0, aim = gfx.newImage("graphics/aim.png"), heart = gfx.newImage("graphics/heart.png"), mainmenubgs = {}, mainmenubgslocation = {}, mainmenubgsamount= 10, mainmenurepeat = 10, dialog_width = 0, dialog_height = 0}
+    Timers = {map=MAPSPEEDSEC, road=FLASHSEC, road_on = false}
 
     local gradientData = love.image.newImageData(2, 1, 'rgba8', '\200\200\200' .. '\255' .. '\050\050\050' .. '\255')
     State.button_bg = gfx.newImage(gradientData)
@@ -1956,16 +1959,23 @@ function love.update(dt)
         if Timers.map < 0 then
             Timers.map = MAPSPEEDSEC
             if love.keyboard.isDown('w') then
-                Save.mapy = math.max(1,Save.mapy-1)
+                Save.mapy = math.max(1, Save.mapy - 1)
             end
             if love.keyboard.isDown('s') then
-                Save.mapy = math.min(MAP_SIZE-ScreenHeight/(TILERATIO*ScreenHeight)-1,Save.mapy+1)
+                Save.mapy = math.min(MAP_SIZE - ScreenHeight / (TILERATIO * ScreenHeight) - 1, Save.mapy + 1)
             end
             if love.keyboard.isDown('a') then
-                Save.mapx = math.max(1,Save.mapx-1)
+                Save.mapx = math.max(1, Save.mapx - 1)
             end
             if love.keyboard.isDown('d') then
-                Save.mapx = math.min(MAP_SIZE-ScreenWidth/(TILERATIO*ScreenWidth)-1,Save.mapx+1)
+                Save.mapx = math.min(MAP_SIZE - ScreenWidth / (TILERATIO * ScreenWidth) - 1, Save.mapx + 1)
+            end
+        end
+        if BuildingRoad then
+            Timers.road = Timers.road + dt
+            if Timers.road >= FLASHSEC then
+                Timers.road = 0
+                Timers.road_on = not Timers.road_on
             end
         end
     end
@@ -1975,6 +1985,10 @@ function love.draw()
     gfx.setCanvas(Canvas)
 
     gfx.setColor(1, 1, 1, 1)
+
+    local max_width = 1 / TILERATIO
+    local max_height = (1 / TILERATIO) / SCREENRATIO
+
     if State.leaf == 1 then
         gfx.push()
         local scale = ScreenWidth/NORMAL_SIZE_AT_PX
@@ -2102,8 +2116,6 @@ function love.draw()
         gfx.print(State.help_text, Buttons[State.leaf][2].x-beyondbuttonw+State.helppadding, Buttons[State.leaf][2].y+Buttons[State.leaf][2].height+State.helppadding/3)
     elseif State.leaf == 6 then
         gfx.push()
-        local max_width = 1 / TILERATIO
-        local max_height = (1 / TILERATIO)/SCREENRATIO
         for x=Save.mapx,Save.mapx+max_width+1 do
             for y=Save.mapy,Save.mapy+max_height+1 do
                 gfx.push()
@@ -2126,6 +2138,15 @@ function love.draw()
             end
         end
         gfx.pop()
+        if BuildingRoad and Timers.road_on then
+            gfx.push()
+            local scale = ScreenWidth / State.heart:getWidth() * TILERATIO
+            gfx.scale(scale, scale)
+            local xpos = math.floor(Currentx/ScreenWidth*max_width)
+            local ypos = math.floor(Currenty/ScreenHeight*max_height)
+            gfx.draw(State.heart, xpos/max_width*ScreenWidth/scale, ypos/max_height*ScreenHeight/scale)
+            gfx.pop()
+        end
         for x=math.max(1,Save.mapx-MaxPieceSize),math.min(MAP_SIZE, Save.mapx+max_width) do
             for y=math.max(1, Save.mapy-MaxPieceSize),math.min(MAP_SIZE, Save.mapy+max_height) do
                 gfx.push()
