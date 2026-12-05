@@ -1203,7 +1203,7 @@ local function process_dialog()
         local args = split(DialogEntry.text)
         if args[1] == "quit" then
             quitmessage()
-        elseif args[1] == "m" then
+        elseif args[1] == "mm" then
             Ignore_return_from_dialog = true
             change_page(2)
             generate_planets()
@@ -1225,6 +1225,11 @@ local function process_dialog()
             else
                 ShowRoad = nil
             end
+        elseif args[1] == "m" then
+           Ignore_return_from_dialog = true
+           change_page(2)
+           generate_planets()
+           start_game()
         end
     end
 end
@@ -1897,8 +1902,8 @@ function love.mousereleased(x, y, button, _, _)
                         end
                     end
                 end
-                for xp=Save.mapx-MaxPieceSize, Save.mapx+max_width do
-                    for yp=Save.mapy-MaxPieceSize, Save.mapy+max_height do
+                for xp=math.max(1, Save.mapx-MaxPieceSize), math.min(MAP_SIZE, Save.mapx+max_width) do
+                    for yp=math.max(1, Save.mapy-MaxPieceSize), math.min(MAP_SIZE, Save.mapy+max_height) do
                         if Save.structure_locations[get_index(xp,yp,MAP_SIZE)] then
                             local structure = Save.structures[Save.structure_locations[get_index(xp,yp,MAP_SIZE)]]
                             for i=0, structure.size-1 do
@@ -1915,8 +1920,8 @@ function love.mousereleased(x, y, button, _, _)
                         end
                     end
                 end
-                for xp=Save.mapx-MaxPieceSize, Save.mapx+max_width do
-                    for yp=Save.mapy-MaxPieceSize, Save.mapy+max_height do
+                for xp=math.max(1, Save.mapx-MaxPieceSize), math.min(MAP_SIZE,Save.mapx+max_width) do
+                    for yp=math.max(1, Save.mapy-MaxPieceSize), math.min(MAP_SIZE,Save.mapy+max_height) do
                         if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
                             local structure = Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]]
                             for i=0, structure.size-1 do
@@ -2121,8 +2126,8 @@ function love.draw()
             end
         end
         gfx.pop()
-        for x=Save.mapx-MaxPieceSize,Save.mapx+max_width+1 do
-            for y=Save.mapy-MaxPieceSize,Save.mapy+max_height+1 do
+        for x=math.max(1,Save.mapx-MaxPieceSize),math.min(MAP_SIZE, Save.mapx+max_width) do
+            for y=math.max(1, Save.mapy-MaxPieceSize),math.min(MAP_SIZE, Save.mapy+max_height) do
                 gfx.push()
                 local structure
                 if Save.structure_locations[get_index(x, y, MAP_SIZE)] ~= nil then
