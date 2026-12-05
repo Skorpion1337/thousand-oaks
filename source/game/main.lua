@@ -93,7 +93,7 @@ local function get_planet_name(planet)
 end
 --temperature decides terrain&water and vegetation type
 --radiation decides biodiversity type
-severity_colors = {
+SeverityColors = {
     { 0.478, 0.545, 0.600, 1.0 }, -- None: Slate Gray (#7A8B99)
     { 0.306, 0.659, 0.871, 1.0 }, -- Minimal: Sky Blue (#4EA8DE)
     { 0.322, 0.718, 0.533, 1.0 }, -- Low: Sage Green (#52B788)
@@ -102,8 +102,8 @@ severity_colors = {
     { 0.906, 0.435, 0.318, 1.0 }, -- Extreme: Burnt Coral (#E76F51)
     { 0.839, 0.157, 0.157, 1.0 }, -- Critical: Crimson Red (#D62828)
 }
-stat_max = #severity_colors
-temperature_colors= {
+StatMax = #SeverityColors
+TemperatureColors= {
     {0.0, 0.2, 1.0}, -- 1. Blue
     {0.0, 0.7, 0.6}, -- 2. Teal
     {0.1, 0.8, 0.2}, -- 3. Green
@@ -113,7 +113,7 @@ temperature_colors= {
     {1.0, 0.0, 0.0}  -- 7. Bright Red
 }
 
-pieces = {
+Pieces = {
     {name="volcano1", size_max = 8, size_min = 2}, -- keep same
     {name="mountain1", size_max = 8, size_min = 2}, -- keep same
     {name="tree1", size_max = 4, size_min = 2},
@@ -123,24 +123,24 @@ pieces = {
 }
 local function find_pieces_with_prefix(name)
     local node = {}
-    for i=1, #pieces do
-        if string.sub(pieces[i].name,1,string.len(name)) == name then
-            node[#node+1] = pieces[i]
+    for i=1, #Pieces do
+        if string.sub(Pieces[i].name,1,string.len(name)) == name then
+            node[#node+1] = Pieces[i]
         end
     end
     return node
 end
 MaxPieceSize = 0
-for i=1, #pieces do
-    if pieces[i].size_max > MaxPieceSize then
-        MaxPieceSize = pieces[i].size_max
+for i=1, #Pieces do
+    if Pieces[i].size_max > MaxPieceSize then
+        MaxPieceSize = Pieces[i].size_max
     end
 end
 
-check1 = ""
-check2 = ""
-check3 = ""
-check4 = ""
+Check1 = ""
+Check2 = ""
+Check3 = ""
+Check4 = ""
 Save.PlanetsGenerated = false
 Save.Loaded = false
 Save.MapGenerated = false
@@ -165,22 +165,22 @@ local randomgen = love.math.newRandomGenerator()
 randomgen:setSeed(os.time())
 math.randomseed(os.time())
 
-function save_data(file, data)
+function SaveData(file, data)
     local compressed = love.data.compress("string", COMPRESSION, binser.serialize(data), COMPRESSION_LEVEL)
     love.filesystem.write(file, compressed)
 end
 
-function load_data(file)
+function LoadData(file)
     local read, _ = binser.deserialize(love.data.decompress("string", COMPRESSION, love.filesystem.read(file)))
     return read[1]
 end
 
 local function save_victories()
-    save_data(VICTORY_FILE, Victories)
+    SaveData(VICTORY_FILE, Victories)
 end
 
 local function load_victories()
-    Victories = load_data(VICTORY_FILE)
+    Victories = LoadData(VICTORY_FILE)
 end
 
 --[[local function add_victories()
@@ -189,7 +189,7 @@ end
 end]]--
 
 local function savefile(save_number)
-    save_data(SAVEFILE..save_number, Save)
+    SaveData(SAVEFILE..save_number, Save)
 end
 
 local function debugbox(value)
@@ -197,7 +197,7 @@ local function debugbox(value)
 end
 
 local function load_file(save_number)
-    Save = load_data(SAVEFILE..save_number)
+    Save = LoadData(SAVEFILE..save_number)
 end
 
 local function clamp(val, lower, upper)
@@ -279,7 +279,7 @@ local function generate_refresh_resources(mine)
                     and structure.y+structure.size <= mine.y+mine.size+MaxPieceSize then
                     for material, amount in pairs(structure.refresh_resources) do
                         mine.refresh_resources[material] = (mine.refresh_resources[material] or 0) + amount
-                        mine.log = mine.log..structure.name.." gave "..format_number(amount,DECIMALS).." "..material.."\n"
+                        mine.log = mine.log..structure.name.." gave "..FormatNumber(amount,DECIMALS).." "..material.."\n"
                     end
                     if structure.connected_monster then
                         local monster = Save.structures[structure.connected_monster]
@@ -328,7 +328,7 @@ local function save_n(n)
     for i = 1, SAVEFILEAMOUNT do
         names[i] = Buttons[3][i].text
     end
-    save_data(SAVENAMEFILE, names)
+    SaveData(SAVENAMEFILE, names)
     debugbox("Saved slot "..n.."!")
 end
 
@@ -578,13 +578,13 @@ end
 local function calculate_property_ratio(name, planet)
     planet = planet or Save.PlanetChoice
 
-   return (property_level(name, planet)-1)/(stat_max-1)
+   return (property_level(name, planet)-1)/(StatMax-1)
 end
 
 local function calculate_property_ratio_plus_one(name, planet)
     planet = planet or Save.PlanetChoice
 
-    return property_level(name, planet)/stat_max
+    return property_level(name, planet)/StatMax
 end
 
 local function random_float(min, max)
@@ -810,13 +810,13 @@ local function generate_map()
                 mountain.tile = mountain_tile
                 mountain.name = "Mountain"..mountain.size.."x"..mountain.size
 
-                local index1 = math.random(1, #mountain_resource_names)
+                local index1 = math.random(1, #MountainResourceNames)
                 local index2
                 repeat
-                    index2 = math.random(1, #mountain_resource_names)
+                    index2 = math.random(1, #MountainResourceNames)
                 until index2 ~= index1
-                local name1 = mountain_resource_names[index1]
-                local name2 = mountain_resource_names[index2]
+                local name1 = MountainResourceNames[index1]
+                local name2 = MountainResourceNames[index2]
                 mountain.refresh_resources = {}
                 mountain.refresh_resources[name1] = mountain.size/mean_of_sizes*0.5*MaxResources*calculate_property_ratio_plus_one("Mineral Richness")
                 mountain.refresh_resources[name2] = mountain.size/mean_of_sizes*0.5*MaxResources*calculate_property_ratio_plus_one("Mineral Richness")
@@ -830,7 +830,7 @@ local function generate_map()
                 for y=free.y, math.min(MAP_SIZE,free.y+mountain.size-1) do
                     visited[get_index(x, y, MAP_SIZE)] = true
                     free_tiles = free_tiles - 1
-                    addRoad(x,y)
+                    AddRoad(x,y)
                 end
             end
         end
@@ -917,7 +917,7 @@ local function generate_map()
                 for y=free.y, math.min(MAP_SIZE,free.y+tree.size-1) do
                     visited[get_index(x, y, MAP_SIZE)] = true
                     free_tiles = free_tiles - 1
-                    addRoad(x,y)
+                    AddRoad(x,y)
                 end
             end
         end
@@ -1032,11 +1032,11 @@ local function reset_options()
 end
 
 local function save_options()
-    save_data(OPTIONSFILE, tostring(DEFSCREENSPACE)..DELIMITER..tostring(ScreenX)..DELIMITER..tostring(ScreenY))
+    SaveData(OPTIONSFILE, tostring(DEFSCREENSPACE)..DELIMITER..tostring(ScreenX)..DELIMITER..tostring(ScreenY))
 end
 
 local function load_option_values()
-    local contents = load_data(OPTIONSFILE)
+    local contents = LoadData(OPTIONSFILE)
     contents = split(contents, DELIMITER)
     DEFSCREENSPACE = tonumber(contents[1])
     set_screen_dimension()
@@ -1046,7 +1046,7 @@ end
 
 local function set_options()
     set_screen_dimension()
-    refresh_state()
+    RefreshState()
 end
 
 local function load_options()
@@ -1128,7 +1128,7 @@ local function process_dialog()
             if y-ScreenHeight < ScreenY then
                 ScreenY = y-ScreenHeight
             end
-            refresh_options_window()
+            Refresh_options_window()
         end
     elseif State.dialog_type == "change_window_x" then
         local number = tonumber(DialogEntry.text)
@@ -1140,7 +1140,7 @@ local function process_dialog()
                 number = x-ScreenWidth
             end
             ScreenX = number
-            refresh_options_window()
+            Refresh_options_window()
         end
     elseif State.dialog_type == "change_window_y" then
         local number = tonumber(DialogEntry.text)
@@ -1152,7 +1152,7 @@ local function process_dialog()
                 number = y-ScreenHeight
             end
             ScreenY = number
-            refresh_options_window()
+            Refresh_options_window()
         end
     elseif State.dialog_type == "build_mine" then
         if DialogEntry.text ~= "" then
@@ -1186,7 +1186,7 @@ local function process_dialog()
 
             for x=mine.x, mine.x+mine.size-1 do
                 for y=mine.y, mine.y+mine.size-1 do
-                    addRoad(x,y)
+                    AddRoad(x,y)
                 end
             end
 
@@ -1204,7 +1204,7 @@ local function process_dialog()
         if args[1] == "quit" then
             quitmessage()
         elseif args[1] == "m" then
-            ignore_return_from_dialog = true
+            Ignore_return_from_dialog = true
             change_page(2)
             generate_planets()
             start_game()
@@ -1214,10 +1214,10 @@ local function process_dialog()
         elseif args[1] == "t" then
             if args[2] then
                 for _=1, tonumber(args[2]) do
-                    enter_turn()
+                    EnterTurn()
                 end
             else
-                enter_turn()
+                EnterTurn()
             end
         elseif args[1] == "road" then
             if not ShowRoad then
@@ -1230,10 +1230,10 @@ local function process_dialog()
 end
 
 local function end_dialog(ok_press, cancel_press)
-    if not ignore_return_from_dialog then
+    if not Ignore_return_from_dialog then
         change_page(State.dialog_leaf, true)
     end
-    ignore_return_from_dialog = nil
+    Ignore_return_from_dialog = nil
     if ok_press then -- construct State.dialog_build[#State.dialog_build+1] until do it all from it at the last nest or use the values in it between these calls
         if State.dialog_type == "first_nest" then
             show_dialog("second_nest")
@@ -1269,14 +1269,14 @@ local function menu_save_options()
     backtomain()
 end
 
-refresh_options_window = function()
+Refresh_options_window = function()
     set_options()
     open_options_page()
 end
 
 local function menu_reset_options()
     reset_options()
-    refresh_options_window()
+    Refresh_options_window()
 end
 
 local function optionwindow()
@@ -1304,18 +1304,18 @@ local function save_file(i)
     end
 end
 
-function open_mine(mine)
+function OpenMine(mine)
     State.ChosenMine = mine
     change_page(9)
 end
 
 
-function prepare_turn()
+function PrepareTurn()
     PrepColor = {math.random(), math.random(), math.random(), 1}
     change_page(10)
 end
 
-function enter_turn()
+function EnterTurn()
     for i=1, #Save.mines do
         local mine = Save.mines[i]
         for material, amount in pairs(mine.refresh_resources) do
@@ -1333,14 +1333,14 @@ function enter_turn()
     change_page(6)
 end
 
-function format_number(num, decimalplaces)
+function FormatNumber(num, decimalplaces)
     local str = string.format("%."..decimalplaces.."f", num)
     -- strip trailing zeros, then strip the decimal point if nothing follows it
     return (str:gsub("0+$", ""):gsub("%.$", ""))
 end
 
 -- Function to check if two roads are connected
-function areRoadsConnected(roads, startX, startY, targetX, targetY)
+function AreRoadsConnected(roads, startX, startY, targetX, targetY)
     -- 1. Verify that both start and target are actually roads
     if not roads[startX] or not roads[startX][startY] then return false end
     if not roads[targetX] or not roads[targetX][targetY] then return false end
@@ -1404,11 +1404,11 @@ function areRoadsConnected(roads, startX, startY, targetX, targetY)
     return false
 end
 
-function addRoad(x, y)
+function AddRoad(x, y)
     Save.roads[x][y] = true
 end
 
-function build_road()
+function BuildRoad()
     if not ActionOn then
         ActionOn = true
         BuildingRoad = true
@@ -1420,7 +1420,7 @@ function build_road()
     end
 end
 
-function refresh_state()
+function RefreshState()
     love.window.setMode(ScreenWidth, ScreenHeight, {resizable = false, borderless = true, y=ScreenY, x=ScreenX})
 
     love.window.setTitle(Save.gamename)
@@ -1485,7 +1485,7 @@ function refresh_state()
     local gamebuttonw, gamebuttonh = translatexy(0.115, 0.03)
     local wpadding, hpadding = translatexy(0.13,0.15)
     local _, barheight = translatexy(0.,0.05)
-    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=2, text="Build Road x4 per turn", x = 0, y = 2*gamebuttonh+hpadding, width = gamebuttonw*1.337, height=gamebuttonh, call = build_road}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = prepare_turn}}
+    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=2, text="Build Road x4 per turn", x = 0, y = 2*gamebuttonh+hpadding, width = gamebuttonw*1.337, height=gamebuttonh, call = BuildRoad}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = PrepareTurn}}
     Labels[6] ={}
     FirstMineButton = Buttons[6][1]
     Changers.RoadButton = Buttons[6][3]
@@ -1511,7 +1511,7 @@ function refresh_state()
     Buttons[9] = {{ size=1, text="Back to Map", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=continuegame}}
     Labels[9] = {}
 
-    Buttons[10] = {{ size=1, text="GO TO NEXT TURN", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2*2, height = button_height2, call=enter_turn}}
+    Buttons[10] = {{ size=1, text="GO TO NEXT TURN", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2*2, height = button_height2, call=EnterTurn}}
     Labels[10] = {}
     HideTurnButton = Buttons[10][1]
 
@@ -1520,9 +1520,9 @@ function refresh_state()
         for n=1,SAVEFILEAMOUNT do
             names[n] = "Unloaded File "..n
         end
-        save_data(SAVENAMEFILE, names)
+        SaveData(SAVENAMEFILE, names)
     end
-    local names = load_data(SAVENAMEFILE)
+    local names = LoadData(SAVENAMEFILE)
     for n=1, SAVEFILEAMOUNT do
         if names[n] == nil then
             names[n] = "Unloaded File"
@@ -1620,7 +1620,7 @@ local function clearFilesExceptProtected(dir) --add manually, right now VERSION_
 end
 
 local function reset_dirs()
-    save_data(VERSION_FILE, VERSION)
+    SaveData(VERSION_FILE, VERSION)
     clearFilesExceptProtected()
 end
 
@@ -1629,7 +1629,7 @@ function love.load()
     if not info then
         reset_dirs()
     else
-        local contained_version = load_data(VERSION_FILE)
+        local contained_version = LoadData(VERSION_FILE)
         if contained_version ~= VERSION then
             reset_dirs()
         end
@@ -1663,68 +1663,68 @@ function love.load()
     -- Save the name into pieces[] as well!!
     Tiles = {}
     Tiles[#Tiles+1]={i = #Tiles+1, name="ground1", obstacle = false}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/"..i.."/ground1.png")
     end
     Tiles[#Tiles+1]={i = #Tiles+1, name="ground2", obstacle = false}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/"..i.."/ground2.png")
     end
     Tiles[#Tiles+1]={i = #Tiles+1, name="water1", obstacle = false}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/"..i.."/water1.png")
     end
     Tiles[#Tiles+1]={i = #Tiles+1, name="water2", obstacle = false}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/"..i.."/water2.png")
     end
     Tiles[#Tiles+1]={i = #Tiles+1, name="forest1", obstacle = true}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/"..i.."/forest1.png")
     end
     Tiles[#Tiles+1]={i = #Tiles+1, name="forest2", obstacle = true}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/"..i.."/forest2.png")
     end
     Tiles[#Tiles+1]={i = #Tiles+1, name="tree1", obstacle = true}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/"..i.."/tree1.png")
     end
     Tiles[#Tiles+1]={i = #Tiles+1, name="tree2", obstacle = true}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/"..i.."/tree2.png")
     end
     Tiles[#Tiles+1]={i = #Tiles+1, name="mountain1", obstacle = true}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/mountain1.png")
     end
     Tiles[#Tiles+1]={i = #Tiles+1, name="volcano1", obstacle = true}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/volcano1.png")
     end
     Tiles[#Tiles+1]={i = #Tiles+1, name="mine1", obstacle = true}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/mine1.png")
     end
     Tiles[#Tiles+1]={i = #Tiles+1, name="road1", obstacle = false}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/road1.png")
     end
     Tiles[#Tiles+1]={i = #Tiles+1, name="roadmarker", obstacle = false}
-    for i = 1, stat_max do
+    for i = 1, StatMax do
         Tiles[#Tiles][i] = gfx.newImage("graphics/terrain/roadmarker.png")
     end
 
     MineSide = 3
     MineTile = Tiles[tiles_with_prefix("mine")[1]][1]
 
-    tree_resource_names = {"oak"}
-    monster_resource_names = {"meat", "bone", "blood", "leather", "venom"}
-    mountain_resource_names =  {"sulphur", "gold", "iron", "copper", "tin", "aluminium", "obsidian", "rune", "zinc", "voidstone", "uranium"}
-    all_names = concatLists(tree_resource_names, monster_resource_names, mountain_resource_names)
+    TreeResourceNames = {"oak"}
+    MonsterResourceNames = {"meat", "bone", "blood", "leather", "venom"}
+    MountainResourceNames =  {"sulphur", "gold", "iron", "copper", "tin", "aluminium", "obsidian", "rune", "zinc", "voidstone", "uranium"}
+    AllNames = concatLists(TreeResourceNames, MonsterResourceNames, MountainResourceNames)
     ResourceIcons = {}
-    for i=1, #all_names do
-        ResourceIcons[all_names[i]] = gfx.newImage("graphics/resources/"..all_names[i]..".png")
+    for i=1, #AllNames do
+        ResourceIcons[AllNames[i]] = gfx.newImage("graphics/resources/"..AllNames[i]..".png")
     end
 
     MonsterTiles = {
@@ -1815,7 +1815,7 @@ function love.mousepressed(x, y, _, _, _)
                 local ypos = Save.mapy+math.floor(mouse_y)
                 if BuiltRoad < ROAD_PER_TURN and not Save.roads[xpos][ypos] then
                     BuiltRoad = BuiltRoad +1
-                    addRoad(xpos, ypos)
+                    AddRoad(xpos, ypos)
                 end
             end
         end
@@ -1867,7 +1867,7 @@ function love.mousereleased(x, y, button, _, _)
                     for xp=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
                         for yp=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
                             if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
-                                open_mine(Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]])
+                                OpenMine(Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]])
                                 found = true
                             end
                             if found then break end
@@ -2031,7 +2031,7 @@ function love.draw()
                     gfx.setColor(0, 0, 0, 1)
                     local textsize = MiniFont:getWidth(planet[i].name..": ")
                     gfx.print(planet[i].level_name, xstart+textsize+shade, ScreenHeight/3+round+ypadcollect+shade)
-                    gfx.setColor(severity_colors[planet[i].level])
+                    gfx.setColor(SeverityColors[planet[i].level])
                     gfx.print(planet[i].level_name, xstart+textsize, ScreenHeight/3+round+ypadcollect)
                 end
                 ypadcollect = ypadcollect + ypad
@@ -2046,7 +2046,7 @@ function love.draw()
             gfx.scale(scale2, scale2)
             for i=1, PLANET_AMOUNT do
                 local x, y = calculate_planet_pos(i, State.star_of_dawn:getWidth(), State.star_of_dawn:getHeight(), scale2)
-                gfx.setColor(temperature_colors[property_level("Temperature",i)])
+                gfx.setColor(TemperatureColors[property_level("Temperature",i)])
                 gfx.draw(State.star_of_dawn, x*ScreenWidth, y*ScreenHeight)
             end
             gfx.pop()
@@ -2257,14 +2257,14 @@ function love.draw()
             gfx.scale(scale, scale)
             gfx.draw(tile, xpad2/2/scale, ypad2/scale)
             gfx.pop()
-            local string = material.."="..format_number(amount,DECIMALS)
+            local string = material.."="..FormatNumber(amount,DECIMALS)
             if mine.refresh_resources[material] then
-                string = string.."+"..format_number(mine.refresh_resources[material],DECIMALS)
+                string = string.."+"..FormatNumber(mine.refresh_resources[material],DECIMALS)
             end
             gfx.print(string, xpad2, ypad2+fontpad/5)
             ypad2 = ypad2 + ystep
         end
-        gfx.printf("Using "..format_number(mine.silos.stored,DECIMALS).." storage out of "..format_number(mine.silos.storage,DECIMALS).." total\n(+"..format_number(mine.silos.storage-SILO_STORAGE, DECIMALS).." storage by "..format_number(mine.silos.amount,DECIMALS).." hydrophonic silos).",xpad2, ypad2, ScreenWidth-xpad2)
+        gfx.printf("Using "..FormatNumber(mine.silos.stored,DECIMALS).." storage out of "..FormatNumber(mine.silos.storage,DECIMALS).." total\n(+"..FormatNumber(mine.silos.storage-SILO_STORAGE, DECIMALS).." storage by "..FormatNumber(mine.silos.amount,DECIMALS).." hydrophonic silos).",xpad2, ypad2, ScreenWidth-xpad2)
         ypad2 = ypad2 + ystep
         if mine.silos.overflow then
             gfx.setColor(0, 0, 0.777, 1)
@@ -2343,7 +2343,7 @@ function love.draw()
         gfx.print(Save.gamename, ScreenWidth/2.0 - SmallFont:getWidth(Save.gamename)/2.0, theheight/2.0-SmallFont:getHeight(Save.gamename)/2.0)
     end
 
-    print_to_debug(ScreenWidth.."x"..ScreenHeight..", vsync="..love.window.getVSync()..", fps="..love.timer.getFPS()..", mem="..format_number(collectgarbage("count")/1000.0,DECIMALS).."MB, check1="..check1..", check2="..check2..", check3="..check3..", check4="..check4)
+    print_to_debug(ScreenWidth.."x"..ScreenHeight..", vsync="..love.window.getVSync()..", fps="..love.timer.getFPS()..", mem="..FormatNumber(collectgarbage("count")/1000.0,DECIMALS).."MB, check1="..Check1..", check2="..Check2..", check3="..Check3..", check4="..Check4)
 
     gfx.setCanvas()
     gfx.setColor(1, 1, 1, 1)
