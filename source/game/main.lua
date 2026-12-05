@@ -2281,22 +2281,20 @@ function love.draw()
         gfx.setColor(1, 1, 1, 1)
         local xpad2, ypad2 = translatexy(0.05, 0.1)
         local ystep = SmallFont:getHeight("a")*1.5
-        local fontpad = SmallFont:getHeight("a") * 1.5
-        if mine.refresh_resources then
-            for material, amount in pairs(mine.refresh_resources) do
-                gfx.push()
-                local tile = ResourceIcons[material]
-                local scale2 = ScreenWidth/tile:getWidth()*TILERATIO*1.337
-                gfx.scale(scale2, scale2)
-                gfx.draw(tile, xpad2/2/scale2, ypad2/scale2)
-                gfx.pop()
-                local string = material.."="..FormatNumber(amount,DECIMALS)
-                if mine.refresh_resources[material] then
-                    string = string.."+"..FormatNumber(mine.refresh_resources[material],DECIMALS)
-                end
-                gfx.print(string, xpad2, ypad2+fontpad/5)
-                ypad2 = ypad2 + ystep
+        local fontpad = SmallFont:getHeight("a")*1.5
+        for material, amount in pairs(mine.resources) do
+            gfx.push()
+            local tile = ResourceIcons[material]
+            local scale = ScreenWidth/tile:getWidth()*TILERATIO*1.337
+            gfx.scale(scale, scale)
+            gfx.draw(tile, xpad2/2/scale, ypad2/scale)
+            gfx.pop()
+            local string = material.."="..FormatNumber(amount,DECIMALS)
+            if mine.refresh_resources[material] then
+                string = string.."+"..FormatNumber(mine.refresh_resources[material],DECIMALS)
             end
+            gfx.print(string, xpad2, ypad2+fontpad/5)
+            ypad2 = ypad2 + ystep
         end
         gfx.printf("Using "..FormatNumber(mine.silos.stored,DECIMALS).." storage out of "..FormatNumber(mine.silos.storage,DECIMALS).." total\n(+"..FormatNumber(mine.silos.storage-SILO_STORAGE, DECIMALS).." storage by "..FormatNumber(mine.silos.amount,DECIMALS).." hydrophonic silos).",xpad2, ypad2, ScreenWidth-xpad2)
         ypad2 = ypad2 + ystep
