@@ -1653,8 +1653,8 @@ function love.load()
 
     Save.planets = {}
 
-    State = { leaf = 1, old_leaf = 1, dialog_type = nil, dialog_param=nil, dialog_build = nil, hoover = 0, logo = gfx.newImage("graphics/logo.png"), logo2 = gfx.newImage("graphics/logo2.png"), button_bg = nil, button_bg_quad = nil, button_bg_hover = nil, bg_tile = gfx.newImage("graphics/bg_tile.png"), banner = gfx.newImage("graphics/banner.png"), bannerx = gfx.newImage("graphics/red.png"), bannerm = gfx.newImage("graphics/yellow.png"), red_crystal = gfx.newImage("graphics/crystal.png"), helpbg = gfx.newImage("graphics/forest.png"), helppadding = 0, savedhelpprefix=0, xprefix=0, yprefix=0, lovepotion=gfx.newImage("graphics/potion.jpg"), sulphur_mining = gfx.newImage("graphics/sulphur_mining_PD.jpg"), horsehead_nebula = gfx.newImage("graphics/horsehead_PD.jpg"), new_machine = gfx.newImage("graphics/new_machine.png"), star_of_dawn = gfx.newImage("graphics/star_of_dawn.png"), star_of_dawn_scale = 0, aim = gfx.newImage("graphics/aim.png"), heart = gfx.newImage("graphics/heart.png"), mainmenubgs = {}, mainmenubgslocation = {}, mainmenubgsamount= 10, mainmenurepeat = 10, dialog_width = 0, dialog_height = 0}
-    Timers = {map=MAPSPEEDSEC, road=FLASHSEC, road_on = false}
+    State = { leaf = 1, old_leaf = 1, dialog_type = nil, dialog_param=nil, dialog_build = nil, hoover = 0, logo = gfx.newImage("graphics/logo.png"), logo2 = gfx.newImage("graphics/logo2.png"), button_bg = nil, button_bg_quad = nil, button_bg_hover = nil, bg_tile = gfx.newImage("graphics/bg_tile.png"), banner = gfx.newImage("graphics/banner.png"), bannerx = gfx.newImage("graphics/red.png"), bannerm = gfx.newImage("graphics/yellow.png"), red_crystal = gfx.newImage("graphics/crystal.png"), helpbg = gfx.newImage("graphics/forest.png"), helppadding = 0, savedhelpprefix=0, xprefix=0, yprefix=0, lovepotion=gfx.newImage("graphics/potion.jpg"), sulphur_mining = gfx.newImage("graphics/sulphur_mining_PD.jpg"), horsehead_nebula = gfx.newImage("graphics/horsehead_PD.jpg"), new_machine = gfx.newImage("graphics/new_machine.png"), star_of_dawn = gfx.newImage("graphics/star_of_dawn.png"), star_of_dawn_scale = 0, aim = gfx.newImage("graphics/aim.png"), heart = gfx.newImage("graphics/heart.png"), MushroomWorker = gfx.newImage("graphics/mushroom_worker.png"), mainmenubgs = {}, mainmenubgslocation = {}, mainmenubgsamount= 10, mainmenurepeat = 10, dialog_width = 0, dialog_height = 0}
+    Timers = {Map=MAPSPEEDSEC, Road=FLASHSEC, RoadFlash = false}
 
     local gradientData = love.image.newImageData(2, 1, 'rgba8', '\200\200\200' .. '\255' .. '\050\050\050' .. '\255')
     State.button_bg = gfx.newImage(gradientData)
@@ -1955,9 +1955,9 @@ end
 
 function love.update(dt)
     if State.leaf == 6 then
-        Timers.map = Timers.map - dt
-        if Timers.map < 0 then
-            Timers.map = MAPSPEEDSEC
+        Timers.Map = Timers.Map - dt
+        if Timers.Map < 0 then
+            Timers.Map = MAPSPEEDSEC
             if love.keyboard.isDown('w') then
                 Save.mapy = math.max(1, Save.mapy - 1)
             end
@@ -1972,10 +1972,10 @@ function love.update(dt)
             end
         end
         if BuildingRoad then
-            Timers.road = Timers.road + dt
-            if Timers.road >= FLASHSEC then
-                Timers.road = 0
-                Timers.road_on = not Timers.road_on
+            Timers.Road = Timers.Road + dt
+            if Timers.Road >= FLASHSEC then
+                Timers.Road = 0
+                Timers.RoadFlash = not Timers.RoadFlash
             end
         end
     end
@@ -2138,7 +2138,7 @@ function love.draw()
             end
         end
         gfx.pop()
-        if BuildingRoad and Timers.road_on then
+        if BuildingRoad and Timers.RoadFlash then
             gfx.push()
             local scale = ScreenWidth / State.heart:getWidth() * TILERATIO
             gfx.scale(scale, scale)
@@ -2267,6 +2267,12 @@ function love.draw()
     elseif State.leaf == 9 then
         gfx.setColor(0.408, 0.525, 0.275, 1.0)
         gfx.rectangle("fill", 0, 0, ScreenWidth, ScreenHeight)
+        gfx.setColor(1, 1, 1, 1)
+        gfx.push()
+        local scale = ScreenHeight / State.MushroomWorker:getHeight()
+        gfx.scale(scale, scale)
+        gfx.draw(State.MushroomWorker, ScreenWidth / scale - State.MushroomWorker:getWidth(), 0)
+        gfx.pop()
         gfx.setColor(0, 0, 0, 1)
         local xpad, _ = translatexy(0.6, 0)
         gfx.printf(State.ChosenMine.log, xpad, ScreenHeight/4, ScreenWidth-xpad)
