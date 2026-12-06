@@ -2216,9 +2216,9 @@ function love.draw()
         gfx.rectangle("line", Buttons[State.leaf][2].x-beyondbuttonw, Buttons[State.leaf][2].y+Buttons[State.leaf][2].height, Buttons[State.leaf][2].width+ 2*beyondbuttonw, Buttons[State.leaf][3].y-(Buttons[State.leaf][2].y+Buttons[State.leaf][2].height))
         gfx.print(State.help_text, Buttons[State.leaf][2].x-beyondbuttonw+State.helppadding, Buttons[State.leaf][2].y+Buttons[State.leaf][2].height+State.helppadding/3)
         local text = "The clutter directory is "..love.filesystem.getSaveDirectory()
+        text = text.."\nIf the game becomes unresponsive, delete the file \"version\" or the whole contents\nPlease remember that there are save files present, even deleting \"version\" will erase them"
         local width = SmallFont:getWidth(text)
-        text = text.."\nIf the game becomes unresponsive, delete the file \"version\" or the whole contents"
-        gfx.printf(text, ScreenWidth/2-SmallFont:getWidth(text)/2, Buttons[State.leaf][3].y+Buttons[State.leaf][3].height*1.17, SmallFont:getWidth(text))
+        gfx.printf(text, ScreenWidth/2-width/2, Buttons[State.leaf][3].y+Buttons[State.leaf][3].height*1.17, width)
     elseif State.leaf == 6 then
         gfx.push()
         for x=Save.mapx,Save.mapx+max_width+1 do
