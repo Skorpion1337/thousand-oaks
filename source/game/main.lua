@@ -1172,8 +1172,7 @@ local function process_dialog()
 
             mine.x = minex
             mine.y = miney
-
-            --anyway
+            
             mine.resources = {}
 
             generate_refresh_resources(mine)

@@ -1,7 +1,7 @@
 body {
     color: white;
     background: url("bg_tile.png");
-    width:890px;
+    width:970px;
 }
 
 a:link, a:visited {
@@ -14,9 +14,10 @@ a:link, a:visited {
 
 
 .bigfontbox, .smallfontbox {
-    background-color:rgb(0, 247, 255);
+    background-color: #D9B79B;
     border: thick inset black;
     color: black;
+    border-style: dashed;
 }
 
 .bigfont, .bigfontbox {
