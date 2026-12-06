@@ -2403,6 +2403,7 @@ function love.draw()
             gfx.setColor(0, 0, 0.777, 1)
             gfx.printf("OVERFLOWING",xpad2, ypad2+ystep/2, ScreenWidth-xpad2)
         end
+        gfx.setColor(1, 1, 1, 1)
         local tile = CardDeck:getCard(mine.card.suit, mine.card.rank)
         local scale = ScreenWidth/tile:getWidth()* CARDWIDTHRATIO
         gfx.push()
