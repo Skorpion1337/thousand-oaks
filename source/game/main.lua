@@ -1172,17 +1172,13 @@ local function process_dialog()
 
             mine.x = minex
             mine.y = miney
-            
+
             mine.resources = {}
 
             generate_refresh_resources(mine)
-            for material, amount in pairs(mine.resources) do
-                if amount == 0 then
-                    mine.resources[material] = nil
-                end
-            end
+
             for material, _ in pairs(mine.refresh_resources) do
-                mine.resources[material] = (mine.resources[material] or 0)
+                mine.resources[material] = 0
             end
 
             mine.silos = {}
