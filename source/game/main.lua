@@ -1483,41 +1483,45 @@ end
 
 CardDeck = {
     SUITS = {"clubs", "diamonds", "hearts", "spades"},
+    -- We define standard ranks from 2 to 14 (where 14 is the Ace)
     MIN_RANK = 2,
     MAX_RANK = 14,
     JOKER_COUNT = 4,
 
-    -- Hierarchical storage for direct access
     tiles = {
         suits = {},
-        jokers = {}
+        jokers = {},
+        background = nil
     },
 
-    -- Flat pool for effortless, uniform random selection
     pool = {}
 }
 
 function CardDeck:init()
--- Initialize suit tables
     for _, suit in ipairs(self.SUITS) do
         self.tiles.suits[suit] = {}
     end
 
-    -- Map suits to sprite sheet rows
     local suitRows = { clubs = 1, diamonds = 2, hearts = 3, spades = 4 }
 
-    -- Load standard cards (Ranks 2 to 14 map to file columns 1 to 13)
     for _, suit in ipairs(self.SUITS) do
         local row = suitRows[suit]
         for rank = self.MIN_RANK, self.MAX_RANK do
-            local col = rank - 1 -- rank 2 -> column 1, rank 14 -> column 13
+        -- Map your 2-14 rank system to columns 1-13 in your sprite sheet
+        -- If Ace (14) is at column 13, and 2-13 are columns 1-12:
+            local col
+            if rank == 14 then
+                col = 1 -- Ace maps to column 13
+            else
+                col = rank
+            end
+
             local path = string.format("graphics/cards/row-%d-column-%d.png", row, col)
             local img = gfx.newImage(path)
 
-            -- Store hierarchically
+            -- Store using 14 for Ace
             self.tiles.suits[suit][rank] = img
 
-            -- Add reference to random pool
             table.insert(self.pool, {
                 suit = suit,
                 rank = rank,
@@ -1526,35 +1530,17 @@ function CardDeck:init()
         end
     end
 
-    -- Load Jokers (1 to 4)
+    -- Load Jokers and Background normally...
     for i = 1, self.JOKER_COUNT do
-        local path = string.format("graphics/cards/joker_%d.png", i)
-        local img = gfx.newImage(path)
-
-        self.tiles.jokers[i] = img
-
-        table.insert(self.pool, {
-            suit = "joker",
-            rank = i,
-            image = img
-        })
+        self.tiles.jokers[i] = gfx.newImage(string.format("graphics/cards/joker_%d.png", i))
+        table.insert(self.pool, { suit = "joker", rank = i, image = self.tiles.jokers[i] })
     end
+
+    self.tiles.background = gfx.newImage("graphics/cards/card_back.png")
 end
 
--- 2. Clean random picker function
-function CardDeck:getRandomCard()
-    local randomIndex = math.random(1, #self.pool)
-    local selectedCard = self.pool[randomIndex]
-
-    -- Returns: image, suit, rank
-    return selectedCard.image, selectedCard.suit, selectedCard.rank
-end
-
-CardDeck.tiles.background = gfx.newImage("graphics/cards/card_back.png")
-
--- 2. Update getCard to return the background only when requested
+-- Clean lookup: no rank shifting required when calling this
 function CardDeck:getCard(suit, rank)
-    rank = rank + 1
     if suit == "background" then
         return self.tiles.background
     elseif suit == "joker" then
@@ -1562,6 +1548,12 @@ function CardDeck:getCard(suit, rank)
     else
         return self.tiles.suits[suit][rank]
     end
+end
+
+function CardDeck:getRandomCard()
+    local randomIndex = math.random(1, #self.pool)
+    local selectedCard = self.pool[randomIndex]
+    return selectedCard.image, selectedCard.suit, selectedCard.rank
 end
 
 function RefreshState()
