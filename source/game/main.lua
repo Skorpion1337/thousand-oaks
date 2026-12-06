@@ -30,6 +30,7 @@ MAX_VOLCANO = 0.04
 MAX_VEGETATION = 0.3
 MAX_MONSTERS = 0.6
 VOLCANISM = 1/7
+MAXCARDS = 7
 
 DELIMITER = "+"
 
@@ -38,6 +39,7 @@ SCROLLLINES = 8
 
 BUTTONHOOVERCOLOR = {0.5,0,0}
 BUTTONNORMALCOLOR = {0.5,0.5,0.5}
+CARDWIDTHRATIO = 0.1337
 
 SAVEFILE = "savefile" -- +n
 COMPRESSION = "zlib"
@@ -1016,6 +1018,16 @@ local function generate_map()
     Save.BuiltFirst = false
     Save.BuildingMine = false
     Save.mine_locations = {}
+
+    Save.CardInventory = {}
+    local _, suit, rank = CardDeck:getRandomCard()
+    Save.CardInventory[1] = {}
+    Save.CardInventory[1].rank = rank
+    Save.CardInventory[1].suit = suit
+    local _, suit2, rank2 = CardDeck:getRandomCard()
+    Save.CardInventory[2] = {}
+    Save.CardInventory[2].rank = rank2
+    Save.CardInventory[2].suit = suit2
 end
 
 local function calculate_planet_pos(i, x, y, scale)
@@ -1077,7 +1089,7 @@ local function open_options_page()
 end
 
 local function start_game()
-    if Save.PlanetsGenerated == true then
+    if Save.PlanetsGenerated then
         generate_map()
         Save.MapGenerated = true
         Save.Loaded = true
@@ -1100,10 +1112,18 @@ local function show_dialog(type, params)
         local _, y = love.window.getDesktopDimensions()
         local max_val = y-ScreenHeight
         DialogPrompt.text = "Give the window Y position on the screen [0-".. max_val .."], please."
-    elseif type == "build_mine" then
-        DialogPrompt.text = "Give the name for this bold mining venture, please."
     elseif type == "admin_tools" then
         DialogPrompt.text = "Give an admin command, please."
+    elseif type == "build_mine" then
+        DialogPrompt.text = "Give the name for this bold mining venture, please."
+    elseif type == "change_card" then
+        DialogPrompt.text = "You can have "..MAXCARDS.." cards. Right now you have "..#Save.CardInventory..". Choose one:\n"
+        for i=1, #Save.CardInventory do
+            DialogPrompt.text = DialogPrompt.text.."\""..Save.CardInventory[i].rank.." of "..Save.CardInventory[i].suit.."\", "
+            if i%4 == 0 then
+                DialogPrompt.text = DialogPrompt.text.."\n"
+            end
+        end
     end
     change_page(7, true)
 end
@@ -1191,6 +1211,10 @@ local function process_dialog()
                 end
             end
 
+            mine.card = {}
+            mine.card.suit = "background"
+            mine.card.rank = 1
+
             if not Save.mines then Save.mines = {} end
             Save.mines[#Save.mines+1] = mine -- there's xy checkup and then there's simple list
             Save.mine_locations[get_index(minex, miney, MAP_SIZE)] = #Save.structures+1
@@ -1232,6 +1256,28 @@ local function process_dialog()
            generate_planets()
            start_game()
         end
+    elseif State.dialog_type == "change_card" then
+        ActionOn = nil
+        local vars = split(DialogEntry.text)
+        local rank
+        local suit
+        if #vars >= 3 and vars[2] == "of" then
+            rank = vars[1]
+            suit = vars[3]
+            Check3 = "check"
+        end
+        local found_card = false
+        for i=1, #Save.CardInventory do
+            if Save.CardInventory[i].rank == tonumber(rank) and Save.CardInventory[i].suit == suit then
+                found_card = true
+                Check2 = "comp"
+            end
+        end
+        if found_card then
+            State.ChosenMine.card.rank = rank
+            State.ChosenMine.card.suit = suit
+            Check1 = "found"
+        end
     end
 end
 
@@ -1249,6 +1295,8 @@ local function end_dialog(ok_press, cancel_press)
             Save.BuildingMine = nil
             ActionOn = nil
         elseif State.dialog_type == "admin_tools" then
+            ActionOn = nil
+        elseif State.dialog_type == "change_card" then
             ActionOn = nil
         end
     end
@@ -1302,7 +1350,7 @@ local function menu_change_window_y()
 end
 
 local function save_file(i)
-    if Save.PlanetsGenerated == true then
+    if Save.PlanetsGenerated then
         local pressedbutton = love.window.showMessageBox("Want to save slot "..i.."?", "Old data will be lost.", {"OK", "No!", enterbutton = 2}, "warning", true)
         if pressedbutton == 1 then
             show_dialog("save", {number=i})
@@ -1420,11 +1468,101 @@ function BuildRoad()
     if not ActionOn then
         ActionOn = true
         BuildingRoad = true
+        Changers.OldOne = Changers.RoadButton.text
         Changers.RoadButton.text = "Stop building road"
     elseif Changers.RoadButton.text == "Stop building road" then
-        Changers.RoadButton.text = "Build Road x4 per turn"
+        Changers.RoadButton.text = Changers.OldOne
         ActionOn = nil
         BuildingRoad = nil
+    end
+end
+
+function ChangeCard()
+    if not ActionOn then
+        ActionOn = true
+        show_dialog("change_card")
+    end
+end
+
+CardDeck = {
+    SUITS = {"clubs", "diamonds", "hearts", "spades"},
+    MIN_RANK = 2,
+    MAX_RANK = 14,
+    JOKER_COUNT = 4,
+
+    -- Hierarchical storage for direct access
+    tiles = {
+        suits = {},
+        jokers = {}
+    },
+
+    -- Flat pool for effortless, uniform random selection
+    pool = {}
+}
+
+function CardDeck:init()
+-- Initialize suit tables
+    for _, suit in ipairs(self.SUITS) do
+        self.tiles.suits[suit] = {}
+    end
+
+    -- Map suits to sprite sheet rows
+    local suitRows = { clubs = 1, diamonds = 2, hearts = 3, spades = 4 }
+
+    -- Load standard cards (Ranks 2 to 14 map to file columns 1 to 13)
+    for _, suit in ipairs(self.SUITS) do
+        local row = suitRows[suit]
+        for rank = self.MIN_RANK, self.MAX_RANK do
+            local col = rank - 1 -- rank 2 -> column 1, rank 14 -> column 13
+            local path = string.format("graphics/cards/row-%d-column-%d.png", row, col)
+            local img = gfx.newImage(path)
+
+            -- Store hierarchically
+            self.tiles.suits[suit][rank] = img
+
+            -- Add reference to random pool
+            table.insert(self.pool, {
+                suit = suit,
+                rank = rank,
+                image = img
+            })
+        end
+    end
+
+    -- Load Jokers (1 to 4)
+    for i = 1, self.JOKER_COUNT do
+        local path = string.format("graphics/cards/joker_%d.png", i)
+        local img = gfx.newImage(path)
+
+        self.tiles.jokers[i] = img
+
+        table.insert(self.pool, {
+            suit = "joker",
+            rank = i,
+            image = img
+        })
+    end
+end
+
+-- 2. Clean random picker function
+function CardDeck:getRandomCard()
+    local randomIndex = math.random(1, #self.pool)
+    local selectedCard = self.pool[randomIndex]
+
+    -- Returns: image, suit, rank
+    return selectedCard.image, selectedCard.suit, selectedCard.rank
+end
+
+CardDeck.tiles.background = gfx.newImage("graphics/cards/card_back.png")
+
+-- 2. Update getCard to return the background only when requested
+function CardDeck:getCard(suit, rank)
+    if suit == "background" then
+        return self.tiles.background
+    elseif suit == "joker" then
+        return self.tiles.jokers[rank]
+    else
+        return self.tiles.suits[suit][rank]
     end
 end
 
@@ -1493,7 +1631,7 @@ function RefreshState()
     local gamebuttonw, gamebuttonh = translatexy(0.115, 0.03)
     local wpadding, hpadding = translatexy(0.13,0.15)
     local _, barheight = translatexy(0.,0.05)
-    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=2, text="Build Road x4 per turn", x = 0, y = 2*gamebuttonh+hpadding, width = gamebuttonw*1.337, height=gamebuttonh, call = BuildRoad}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = PrepareTurn}}
+    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=2, text="Build Road x"..ROAD_PER_TURN.." per turn", x = 0, y = 2*gamebuttonh+hpadding, width = gamebuttonw*1.337, height=gamebuttonh, call = BuildRoad}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = PrepareTurn}}
     Labels[6] ={}
     FirstMineButton = Buttons[6][1]
     Changers.RoadButton = Buttons[6][3]
@@ -1516,7 +1654,8 @@ function RefreshState()
     WindowXButton = Buttons[8][5]
     WindowYButton = Buttons[8][6]
 
-    Buttons[9] = {{ size=1, text="Back to Map", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=continuegame}}
+    local card_width, _ = translatexy(CARDWIDTHRATIO, 0)
+    Buttons[9] = {{size=1, text="Back to Map", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=continuegame}, {size=2, text="Copy Card", x = ScreenWidth/2-card_width, y = ScreenHeight/2, width = card_width, height = button_height2, call=ChangeCard}}
     Labels[9] = {}
 
     Buttons[10] = {{ size=1, text="GO TO NEXT TURN", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2*2, height = button_height2, call=EnterTurn}}
@@ -1782,19 +1921,7 @@ function love.load()
 
     --Hooveredx, Hooveredy = 0, 0
 
-    CardTiles = {}
-    CardTiles["clubs"] = {}
-    CardTiles["diamonds"] = {}
-    CardTiles["hearts"] = {}
-    CardTiles["spades"] = {}
-    local card_amount = 13
-    for i=1, card_amount do
-        CardTiles["clubs"][i] = gfx.newImage("graphics/cards/row-1-column-"..i..".png")
-        CardTiles["diamonds"][i] = gfx.newImage("graphics/cards/row-2-column-"..i..".png")
-        CardTiles["hearts"][i] = gfx.newImage("graphics/cards/row-3-column-"..i..".png")
-        CardTiles["spades"][i] = gfx.newImage("graphics/cards/row-4-column-"..i..".png")
-    end
-
+    CardDeck:init()
 
     load_options()
     --Random
@@ -1846,7 +1973,7 @@ function love.mousereleased(x, y, button, _, _)
         if button == 1 and State.hoover > 0 then
             if State.leaf == 3 or State.leaf == 4 then
                 Buttons[State.leaf][State.hoover].call(State.hoover)
-            elseif State.leaf == 6 and Buttons[State.leaf][State.hoover] == FirstMineButton and Save.BuiltFirst == true then
+            elseif State.leaf == 6 and Buttons[State.leaf][State.hoover] == FirstMineButton and Save.BuiltFirst then
                 local _ = 0
             else
                 Buttons[State.leaf][State.hoover].call()
@@ -2269,9 +2396,9 @@ function love.draw()
         gfx.rectangle("fill", 0, 0, ScreenWidth, ScreenHeight)
         gfx.setColor(1, 1, 1, 1)
         gfx.push()
-        local scale = ScreenHeight / State.MushroomWorker:getHeight()
-        gfx.scale(scale, scale)
-        gfx.draw(State.MushroomWorker, ScreenWidth / scale - State.MushroomWorker:getWidth(), 0)
+        local scale2 = ScreenHeight / State.MushroomWorker:getHeight()
+        gfx.scale(scale2, scale2)
+        gfx.draw(State.MushroomWorker, ScreenWidth / scale2 - State.MushroomWorker:getWidth(), 0)
         gfx.pop()
         gfx.setColor(0, 0, 0, 1)
         local xpad, _ = translatexy(0.6, 0)
@@ -2302,6 +2429,12 @@ function love.draw()
             gfx.setColor(0, 0, 0.777, 1)
             gfx.printf("OVERFLOWING",xpad2, ypad2+ystep/2, ScreenWidth-xpad2)
         end
+        local tile = CardDeck:getCard(mine.card.suit, mine.card.rank)
+        local scale = ScreenWidth/tile:getWidth()* CARDWIDTHRATIO
+        gfx.push()
+        gfx.scale(scale, scale)
+        gfx.draw(tile, ScreenWidth/2/scale-tile:getWidth(), ScreenHeight/2/scale-tile:getHeight())
+        gfx.pop()
     elseif State.leaf == 10 then
         gfx.setColor(PrepColor)
         gfx.rectangle("fill", 0, 0, ScreenWidth, ScreenHeight)
