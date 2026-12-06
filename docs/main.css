@@ -1,7 +1,7 @@
 body {
     color: white;
     background: url("bg_tile.png");
-    width:970px;
+    width:fit-content;
 }
 
 a:link, a:visited {
