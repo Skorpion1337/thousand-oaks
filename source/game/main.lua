@@ -1,10 +1,9 @@
-VERSION = "v0.0.1" -- remember to change version with every new release
+VERSION = "v0.0.1_3" -- remember to change version with every new release
 IDENT = "thousandoaks" -- remember to change ident if you make a new derivative of the game to avoid same files
 Save = {}
 Save.gamename = "Thousand Oaks: The Mining Empire"
 
 VERSION_FILE = "version"
-VICTORY_FILE = "victories"
 
 -- luacheck: globals BUTTONHOOVERCOLOR
 
@@ -177,19 +176,6 @@ function LoadData(file)
     local read, _ = binser.deserialize(love.data.decompress("string", COMPRESSION, love.filesystem.read(file)))
     return read[1]
 end
-
-local function save_victories()
-    SaveData(VICTORY_FILE, Victories)
-end
-
-local function load_victories()
-    Victories = LoadData(VICTORY_FILE)
-end
-
---[[local function add_victories()
-    Victories = Victories + 1
-    save_victories()
-end]]--
 
 local function savefile(save_number)
     SaveData(SAVEFILE..save_number, Save)
@@ -1733,32 +1719,40 @@ function love.mousemoved(x, y, _, _, _)
     Currentx, Currenty = x,y
 end
 
-local function clearFilesExceptProtected(dir) --add manually, right now VERSION_FILE and VICTORY_FILE
-    dir = dir or ""
-    local items = love.filesystem.getDirectoryItems(dir)
+function clearSaveDirectory()
+-- Guard against wiping the shared parent LOVE directory if identity isn't set
+    if not love.filesystem.getIdentity() then
+        error("love.filesystem identity must be set before clearing the save directory.")
+    end
 
-    for _, item in ipairs(items) do
-        local path = (dir == "") and item or (dir .. "/" .. item)
+    local saveDir = love.filesystem.getSaveDirectory()
 
-        -- Check if the current item is NOT 'victories' and NOT 'version'
-        if item ~= VICTORY_FILE and item ~= VERSION_FILE then
-            local info = love.filesystem.getInfo(path)
-            if info then
-                if info.type == "file" then
-                    love.filesystem.remove(path)
-                elseif info.type == "directory" then
-                    -- Recursively clear subdirectories first, then remove the folder
-                    clearFilesExceptProtected(path)
-                    love.filesystem.remove(path)
-                end
+    local function recursivelyDelete(item)
+    -- Immediately skip items that live inside the packed .exe rather than the save folder
+        if love.filesystem.getRealDirectory(item) ~= saveDir then
+            return
+        end
+
+        local info = love.filesystem.getInfo(item)
+        if not info then return end
+
+        if info.type == "directory" then
+            for _, child in ipairs(love.filesystem.getDirectoryItems(item)) do
+                recursivelyDelete(item .. "/" .. child)
             end
         end
+
+        love.filesystem.remove(item)
+    end
+
+    for _, item in ipairs(love.filesystem.getDirectoryItems("")) do
+        recursivelyDelete(item)
     end
 end
 
 local function reset_dirs()
+    clearSaveDirectory()
     SaveData(VERSION_FILE, VERSION)
-    clearFilesExceptProtected()
 end
 
 function love.load()
@@ -1766,18 +1760,13 @@ function love.load()
     if not info then
         reset_dirs()
     else
-        local contained_version = LoadData(VERSION_FILE)
-        if contained_version ~= VERSION then
+        local success, contained_version = pcall(LoadData, VERSION_FILE)
+        --local contained_version = LoadData(VERSION_FILE)
+        if not success then
+            reset_dirs()
+        elseif contained_version ~= VERSION then
             reset_dirs()
         end
-    end
-
-    local info2 = love.filesystem.getInfo(VICTORY_FILE)
-    if not info2 then
-        Victories = 0
-        save_victories()
-    else
-        load_victories()
     end
 
     Save.planets = {}
