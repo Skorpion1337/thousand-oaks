@@ -1262,21 +1262,18 @@ local function process_dialog()
         local rank
         local suit
         if #vars >= 3 and vars[2] == "of" then
-            rank = vars[1]
+            rank = tonumber(vars[1])
             suit = vars[3]
-            Check3 = "check"
         end
         local found_card = false
         for i=1, #Save.CardInventory do
-            if Save.CardInventory[i].rank == tonumber(rank) and Save.CardInventory[i].suit == suit then
+            if Save.CardInventory[i].rank == rank and Save.CardInventory[i].suit == suit then
                 found_card = true
-                Check2 = "comp"
             end
         end
         if found_card then
             State.ChosenMine.card.rank = rank
             State.ChosenMine.card.suit = suit
-            Check1 = "found"
         end
     end
 end
@@ -1557,6 +1554,7 @@ CardDeck.tiles.background = gfx.newImage("graphics/cards/card_back.png")
 
 -- 2. Update getCard to return the background only when requested
 function CardDeck:getCard(suit, rank)
+    rank = rank + 1
     if suit == "background" then
         return self.tiles.background
     elseif suit == "joker" then
