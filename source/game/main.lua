@@ -1609,9 +1609,9 @@ function MemoryGame:handleCardClick(index)
         -- If two cards are flipped, check for a match
         if #self.flippedCards == 2 then
             self.turns = self.turns + 1
+            ActionOn = nil
+            PlayingMemoryGame = nil
             self:checkForMatch()
-            ActionOn = false
-            PlayingMemoryGame = false
         end
     end
 end
@@ -1646,6 +1646,7 @@ function MemoryGame:checkForMatch()
 end
 
 function MemoryGame:resetTurnState()
+    ActionOn = nil
     if self.Waiting1 then
         self.Waiting1.isFlipped = false
         self.Waiting1 = nil
@@ -1665,6 +1666,7 @@ end
 function MemoryGame:scheduleFlipBack(card1, card2, dt) --, delaySeconds
 -- Implement engine-specific coroutine or timer here.
 -- Example placeholder for un-flipping after delay:
+    ActionOn = true
     self.Waiting1 = card1
     self.Waiting2 = card2
     self.WaitingFlip = true
