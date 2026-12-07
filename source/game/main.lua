@@ -1343,7 +1343,11 @@ end
 
 
 function PrepareTurn()
-    PrepColor = {math.random(), math.random(), math.random(), 1}
+    if State.TurnWon then
+        PrepColor = {math.random(), math.random(), math.random(), 1}
+        State.TurnWon = nil
+        State.MemoryGame = MemoryGame:new()
+    end
     change_page(10)
 end
 
@@ -1537,6 +1541,125 @@ function CardDeck:getRandomCard()
     return selectedCard.image, selectedCard.suit, selectedCard.rank
 end
 
+MemoryGame = {}
+
+function MemoryGame:new()
+    local game = {
+        gridSize = 10,
+        totalPairs = 5,
+        cards = {},          -- Array representing the board items
+        flippedCards = {},   -- Indices of currently flipped cards (max 2)
+        matchedPairs = 0,    -- Count of successfully matched pairs
+        turns = 0,           -- Total turns taken (no limit)
+        isLocked = false, -- Prevents clicking while checking a match
+        bg = gfx.newImage("graphics/memgame/bg.png"),
+        images = {},
+        CardRatio = 0.05
+    }
+    game.x = ScreenWidth/2-game.totalPairs*game.CardRatio*ScreenWidth
+    game.y = ScreenHeight/3
+    for i=1, game.totalPairs do
+        game.images[i] = gfx.newImage("graphics/memgame/"..i..".png")
+    end
+    setmetatable(game, { __index = MemoryGame })
+    game:init()
+    return game
+end
+
+function MemoryGame:init()
+-- Define 5 pairs (using numbers 1 to 5)
+    local baseItems = {1, 1, 2, 2, 3, 3, 4, 4, 5, 5}
+
+    -- Shuffle the array randomly in Lua
+    math.randomseed(os.time())
+    for i = #baseItems, 2, -1 do
+        local j = math.random(i)
+        baseItems[i], baseItems[j] = baseItems[j], baseItems[i]
+    end
+
+    -- Build the card objects
+    self.cards = {}
+    for _, value in ipairs(baseItems) do
+        table.insert(self.cards, {
+            value = value,
+            isFlipped = false,
+            isMatched = false,
+            img = self.images[value]
+        })
+    end
+
+    self.flippedCards = {}
+    self.matchedPairs = 0
+    self.turns = 0
+    self.isLocked = false
+end
+
+function MemoryGame:handleCardClick(index)
+    local card = self.cards[index]
+
+    -- Ignore click if board is locked, card is already matched, or card is already flipped
+    if self.isLocked or card.isMatched or card.isFlipped then
+        return
+    end
+
+    -- Flip the card
+    card.isFlipped = true
+    table.insert(self.flippedCards, index)
+
+    -- If two cards are flipped, check for a match
+    if #self.flippedCards == 2 then
+        self.turns = self.turns + 1
+        self:checkForMatch()
+    end
+end
+
+function MemoryGame:checkForMatch()
+    self.isLocked = true
+    local firstIndex = self.flippedCards[1]
+    local secondIndex = self.flippedCards[2]
+    local card1 = self.cards[firstIndex]
+    local card2 = self.cards[secondIndex]
+
+    if card1.value == card2.value then
+    -- Match found!
+        card1.isMatched = true
+        card2.isMatched = true
+        self.matchedPairs = self.matchedPairs + 1
+
+        self:resetTurnState()
+
+        -- Check for win condition
+        if self.matchedPairs == self.totalPairs then
+            self:triggerWinCondition()
+        end
+    else
+    -- No match: flip them back after a delay
+    -- Note: In a real game loop, you'd handle this timer via your engine's update delta time.
+    -- This is a simulated delay block for logic structure:
+        self:scheduleFlipBack(card1, card2, 1)
+    end
+end
+
+function MemoryGame:resetTurnState()
+    self.Waiting1.isFlipped = false
+    self.Waiting2.isFlipped = false
+    self.flippedCards = {}
+    self.isLocked = false
+end
+
+function MemoryGame:triggerWinCondition()
+    State.TurnWon = true
+end
+
+function MemoryGame:scheduleFlipBack(card1, card2, dt) --, delaySeconds
+-- Implement engine-specific coroutine or timer here.
+-- Example placeholder for un-flipping after delay:
+    self.Waiting1 = card1
+    self.Waiting2 = card2
+    self.WaitingFlip = true
+    self.WaitingTime = dt
+end
+
 function RefreshState()
     love.window.setMode(ScreenWidth, ScreenHeight, {resizable = false, borderless = true, y=ScreenY, x=ScreenX})
 
@@ -1602,7 +1725,7 @@ function RefreshState()
     local gamebuttonw, gamebuttonh = translatexy(0.115, 0.03)
     local wpadding, hpadding = translatexy(0.13,0.15)
     local _, barheight = translatexy(0.,0.05)
-    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=2, text="Build Road x"..ROAD_PER_TURN.." per turn", x = 0, y = 2*gamebuttonh+hpadding, width = gamebuttonw*1.337, height=gamebuttonh, call = BuildRoad}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = PrepareTurn}}
+    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=2, text="Build Road x"..ROAD_PER_TURN.." per turn", x = 0, y = 2*gamebuttonh+hpadding, width = gamebuttonw*1.337, height=gamebuttonh, call = BuildRoad}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = PrepareTurn}, }
     Labels[6] ={}
     FirstMineButton = Buttons[6][1]
     Changers.RoadButton = Buttons[6][3]
@@ -1629,7 +1752,7 @@ function RefreshState()
     Buttons[9] = {{size=1, text="Back to Map", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=continuegame}, {size=2, text="Copy Card", x = ScreenWidth/2-card_width, y = ScreenHeight/2, width = card_width, height = button_height2, call=ChangeCard}}
     Labels[9] = {}
 
-    Buttons[10] = {{ size=1, text="GO TO NEXT TURN", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2*2, height = button_height2, call=EnterTurn}}
+    Buttons[10] = {{ size=1, text="GO TO NEXT TURN", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2*2, height = button_height2, call=EnterTurn}, {size=1, text="GO BACK TO OLD TURN", x = ScreenWidth-gamebuttonw*3, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw*2.5, height=gamebuttonh, call=continuegame} }
     Labels[10] = {}
     HideTurnButton = Buttons[10][1]
 
@@ -1896,6 +2019,7 @@ function love.load()
     --Hooveredx, Hooveredy = 0, 0
 
     CardDeck:init()
+    State.TurnWon = true -- initializes turn game and becomes false
 
     load_options()
     --Random
@@ -1916,8 +2040,7 @@ function love.mousepressed(x, y, _, _, _)
                 break
             end
         end
-    end
-    if State.leaf == 6 then
+    elseif State.leaf == 6 then
         if ActionOn then
             if BuildingRoad and State.hoover == 0 then
                 local xpos = Save.mapx+math.floor(mouse_x)
@@ -1926,6 +2049,13 @@ function love.mousepressed(x, y, _, _, _)
                     BuiltRoad = BuiltRoad +1
                     AddRoad(xpos, ypos)
                 end
+            end
+        end
+    elseif State.leaf == 10 then
+        local game = State.MemoryGame
+        for i, _ in ipairs(game.cards) do
+            if x>=game.x+(i-1)*game.CardRatio*ScreenWidth and x<game.x+(i)*game.CardRatio*ScreenWidth and y >= game.y and y < game.y+game.CardRatio*ScreenWidth then
+                game:handleCardClick(i)
             end
         end
     end
@@ -1948,6 +2078,8 @@ function love.mousereleased(x, y, button, _, _)
             if State.leaf == 3 or State.leaf == 4 then
                 Buttons[State.leaf][State.hoover].call(State.hoover)
             elseif State.leaf == 6 and Buttons[State.leaf][State.hoover] == FirstMineButton and Save.BuiltFirst then
+                local _ = 0
+            elseif State.leaf == 10 and Buttons[State.leaf][State.hoover] == HideTurnButton and not State.TurnWon then
                 local _ = 0
             else
                 Buttons[State.leaf][State.hoover].call()
@@ -2077,6 +2209,16 @@ function love.update(dt)
             if Timers.Road >= FLASHSEC then
                 Timers.Road = 0
                 Timers.RoadFlash = not Timers.RoadFlash
+            end
+        end
+    elseif State.leaf == 10 then
+        local game = State.MemoryGame
+        if game.WaitingFlip then
+            if game.WaitingTime > 0 then
+                game.WaitingTime = game.WaitingTime - dt
+            else
+                game.WaitingFlip = false
+                game:resetTurnState()
             end
         end
     end
@@ -2416,6 +2558,21 @@ function love.draw()
     elseif State.leaf == 10 then
         gfx.setColor(PrepColor)
         gfx.rectangle("fill", 0, 0, ScreenWidth, ScreenHeight)
+        gfx.setColor(1,1,1,1)
+        local game = State.MemoryGame
+        for i, card in ipairs(game.cards) do
+            local tile
+            if card.isFlipped or card.isMatched then
+                tile = card.img
+            else
+                tile = game.bg
+            end
+            gfx.push()
+            local scale = ScreenWidth/tile:getWidth()*game.CardRatio
+            gfx.scale(scale, scale)
+            gfx.draw(tile,game.x/scale+(i-1)*tile:getWidth(),game.y/scale)
+            gfx.pop()
+        end
     end
 
     for i=1,#Buttons[State.leaf] do
@@ -2423,6 +2580,8 @@ function love.draw()
         local gothrough = true
         if button == FirstMineButton and Save.BuiltFirst then
             gothrough  = false
+        elseif button == HideTurnButton and not State.TurnWon then
+            gothrough = false
         end
         if gothrough then
             local width, height
