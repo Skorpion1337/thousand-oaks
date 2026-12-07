@@ -47,7 +47,6 @@ SAVENAMEFILE = "savenames"
 OPTIONSFILE = "options"
 SAVEFILEAMOUNT = 11
 
-NEXT_TURN_WAIT_SEC = 120
 SILO_STORAGE = 150
 ROAD_PER_TURN = 4
 BuiltRoad = 0
@@ -1543,7 +1542,7 @@ end
 
 MemoryGame = {}
 
-function MemoryGame:new()
+function MemoryGame.new()
     local game = {
         gridSize = 10,
         totalPairs = 5,
@@ -1570,8 +1569,6 @@ function MemoryGame:init()
 -- Define 5 pairs (using numbers 1 to 5)
     local baseItems = {1, 1, 2, 2, 3, 3, 4, 4, 5, 5}
 
-    -- Shuffle the array randomly in Lua
-    math.randomseed(os.time())
     for i = #baseItems, 2, -1 do
         local j = math.random(i)
         baseItems[i], baseItems[j] = baseItems[j], baseItems[i]
@@ -1626,7 +1623,9 @@ function MemoryGame:checkForMatch()
         card2.isMatched = true
         self.matchedPairs = self.matchedPairs + 1
 
-        self:resetTurnState()
+        --self:resetTurnState()
+        self.flippedCards = {}
+        self.isLocked = false
 
         -- Check for win condition
         if self.matchedPairs == self.totalPairs then
@@ -1641,13 +1640,19 @@ function MemoryGame:checkForMatch()
 end
 
 function MemoryGame:resetTurnState()
-    self.Waiting1.isFlipped = false
-    self.Waiting2.isFlipped = false
+    if self.Waiting1 then
+        self.Waiting1.isFlipped = false
+        self.Waiting1 = nil
+    end
+    if self.Waiting2 then
+        self.Waiting2.isFlipped = false
+        self.Waiting2 = nil
+    end
     self.flippedCards = {}
     self.isLocked = false
 end
 
-function MemoryGame:triggerWinCondition()
+function MemoryGame.triggerWinCondition()
     State.TurnWon = true
 end
 
@@ -2214,7 +2219,7 @@ function love.update(dt)
     elseif State.leaf == 10 then
         local game = State.MemoryGame
         if game.WaitingFlip then
-            if game.WaitingTime > 0 then
+            if game.WaitingTime >= 0 then
                 game.WaitingTime = game.WaitingTime - dt
             else
                 game.WaitingFlip = false
