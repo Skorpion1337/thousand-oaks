@@ -1545,7 +1545,7 @@ MemoryGame = {}
 function MemoryGame.new()
     local game = {
         gridSize = 10,
-        totalPairs = 5,
+        totalPairs = 6,
         cards = {},          -- Array representing the board items
         flippedCards = {},   -- Indices of currently flipped cards (max 2)
         matchedPairs = 0,    -- Count of successfully matched pairs
@@ -1566,8 +1566,8 @@ function MemoryGame.new()
 end
 
 function MemoryGame:init()
--- Define 5 pairs (using numbers 1 to 5)
-    local baseItems = {1, 1, 2, 2, 3, 3, 4, 4, 5, 5}
+-- Define 6 pairs (using numbers 1 to 6)
+    local baseItems = {1, 1, 2, 2, 3, 3, 4, 4, 5, 5, 6, 6}
 
     for i = #baseItems, 2, -1 do
         local j = math.random(i)
