@@ -1592,21 +1592,27 @@ function MemoryGame:init()
 end
 
 function MemoryGame:handleCardClick(index)
-    local card = self.cards[index]
+    if not ActionOn or PlayingMemoryGame then
+        ActionOn = true
+        PlayingMemoryGame = true
+        local card = self.cards[index]
 
-    -- Ignore click if board is locked, card is already matched, or card is already flipped
-    if self.isLocked or card.isMatched or card.isFlipped then
-        return
-    end
+        -- Ignore click if board is locked, card is already matched, or card is already flipped
+        if self.isLocked or card.isMatched or card.isFlipped then
+            return
+        end
 
-    -- Flip the card
-    card.isFlipped = true
-    table.insert(self.flippedCards, index)
+        -- Flip the card
+        card.isFlipped = true
+        table.insert(self.flippedCards, index)
 
-    -- If two cards are flipped, check for a match
-    if #self.flippedCards == 2 then
-        self.turns = self.turns + 1
-        self:checkForMatch()
+        -- If two cards are flipped, check for a match
+        if #self.flippedCards == 2 then
+            self.turns = self.turns + 1
+            self:checkForMatch()
+            ActionOn = false
+            PlayingMemoryGame = false
+        end
     end
 end
 
