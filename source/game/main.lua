@@ -146,7 +146,7 @@ Save.PlanetsGenerated = false
 Save.Loaded = false
 Save.MapGenerated = false
 
-local ActionOn -- actions set this flag so no new action starts !!! !!!
+local ActionOn = false-- actions set this flag so no new action starts !!! !!!
 
 --local fast_func, fast_func2 --declare fast later declared globals here !!! !!!
 
@@ -1201,10 +1201,10 @@ local function process_dialog()
             Save.structures[#Save.structures+1] = mine
             Save.BuiltFirst = true
         end
-        Save.BuildingMine = nil
-        ActionOn = nil
+        Save.BuildingMine = false
+        ActionOn = false
     elseif State.dialog_type == "admin_tools" then
-        ActionOn = nil
+        ActionOn = false
         local args = split(DialogEntry.text)
         if args[1] == "quit" then
             quitmessage()
@@ -1228,7 +1228,7 @@ local function process_dialog()
             if not ShowRoad then
                 ShowRoad = true
             else
-                ShowRoad = nil
+                ShowRoad = false
             end
         elseif args[1] == "m" then
            Ignore_return_from_dialog = true
@@ -1237,7 +1237,7 @@ local function process_dialog()
            start_game()
         end
     elseif State.dialog_type == "change_card" then
-        ActionOn = nil
+        ActionOn = false
         local vars = split(DialogEntry.text)
         local rank
         local suit
@@ -1262,19 +1262,19 @@ local function end_dialog(ok_press, cancel_press)
     if not Ignore_return_from_dialog then
         change_page(State.dialog_leaf, true)
     end
-    Ignore_return_from_dialog = nil
+    Ignore_return_from_dialog = false
     if ok_press then -- construct State.dialog_build[#State.dialog_build+1] until do it all from it at the last nest or use the values in it between these calls
         if State.dialog_type == "first_nest" then
             show_dialog("second_nest")
         end
     elseif cancel_press then
         if State.dialog_type == "build_mine" then
-            Save.BuildingMine = nil
-            ActionOn = nil
+            Save.BuildingMine = false
+            ActionOn = false
         elseif State.dialog_type == "admin_tools" then
-            ActionOn = nil
+            ActionOn = false
         elseif State.dialog_type == "change_card" then
-            ActionOn = nil
+            ActionOn = false
         end
     end
     State.dialog_type = nil
@@ -1344,7 +1344,7 @@ end
 function PrepareTurn()
     if State.TurnWon then
         PrepColor = {math.random(), math.random(), math.random(), 1}
-        State.TurnWon = nil
+        State.TurnWon = false
         State.MemoryGame = MemoryGame:new()
     end
     change_page(10)
@@ -1453,8 +1453,8 @@ function BuildRoad()
         Changers.RoadButton.text = "Stop building road"
     elseif Changers.RoadButton.text == "Stop building road" then
         Changers.RoadButton.text = Changers.OldOne
-        ActionOn = nil
-        BuildingRoad = nil
+        ActionOn = false
+        BuildingRoad = false
     end
 end
 
@@ -1609,8 +1609,8 @@ function MemoryGame:handleCardClick(index)
         -- If two cards are flipped, check for a match
         if #self.flippedCards == 2 then
             self.turns = self.turns + 1
-            ActionOn = nil
-            PlayingMemoryGame = nil
+            ActionOn = false
+            PlayingMemoryGame = false
             self:checkForMatch()
         end
     end
@@ -1646,7 +1646,7 @@ function MemoryGame:checkForMatch()
 end
 
 function MemoryGame:resetTurnState()
-    ActionOn = nil
+    ActionOn = false
     if self.Waiting1 then
         self.Waiting1.isFlipped = false
         self.Waiting1 = nil
