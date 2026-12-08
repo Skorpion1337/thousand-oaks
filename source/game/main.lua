@@ -1,3 +1,4 @@
+---@diagnostic disable: need-check-nil, unnecessary-if, undefined-field, param-type-mismatch, global-in-non-module, preferred-local-alias, inject-field, redundant-parameter, missing-fields, assign-type-mismatch, call-non-callable
 VERSION = "v0.0.1_3" -- remember to change version with every new release
 IDENT = "thousandoaks" -- remember to change ident if you make a new derivative of the game to avoid same files
 Save = {}
