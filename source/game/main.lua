@@ -1,4 +1,4 @@
----@diagnostic disable: need-check-nil, unnecessary-if, undefined-field, param-type-mismatch, global-in-non-module, preferred-local-alias, inject-field, redundant-parameter, missing-fields, assign-type-mismatch, call-non-callable
+---@diagnostic disable: need-check-nil, unnecessary-if, undefined-field, param-type-mismatch, global-in-non-module, inject-field, redundant-parameter, missing-fields, assign-type-mismatch, call-non-callable
 VERSION = "v0.0.1_3" -- remember to change version with every new release
 IDENT = "thousandoaks" -- remember to change ident if you make a new derivative of the game to avoid same files
 Save = {}
@@ -593,26 +593,20 @@ local function mean_value(list_of_values)
     return sum / #list_of_values
 end
 
-local abs = math.abs
-local cos = math.cos
-local sin = math.sin
-local max = math.max
-local random = math.random
-local floor = math.floor
 
 local function make_noise_volc(size)
     local factor = 3
-    local scaled_size = floor(size / factor)
+    local scaled_size = math.floor(size / factor)
 
     local weights = {}
     local total_weight = 0
 
     for i = 1, scaled_size do
-        local major_range = abs(cos(i * 0.01))
-        local jagged_peaks = abs(sin(i * 0.04))
+        local major_range = math.abs(math.cos(i * 0.01))
+        local jagged_peaks = math.abs(math.sin(i * 0.04))
         local raw_height = (major_range * 0.7) + (jagged_peaks * 0.3)
 
-        local widened_height = max(0, raw_height - 0.4)
+        local widened_height = math.max(0, raw_height - 0.4)
 
         -- Fast multiplication instead of power (^3)
         local weight = widened_height * widened_height * widened_height
@@ -621,7 +615,7 @@ local function make_noise_volc(size)
         total_weight = total_weight + weight
     end
 
-    local random_target = random() * total_weight
+    local random_target = math.random() * total_weight
     local running_total = 0
     local chosen_index = 1
 
@@ -643,10 +637,10 @@ local make_noise_veg = (function()
         x = x + 1 -- Automatically advances every time you call it!
 
         -- Fast O(1) wave calculation for natural clustering
-        local wave = sin(x * 0.05) + (cos(x * 0.12) * 0.5)
+        local wave = math.sin(x * 0.05) + (math.cos(x * 0.12) * 0.5)
         local normalized = (wave + 1.5) / 3.0
 
-        local index = floor(normalized * size) + 1
+        local index = math.floor(normalized * size) + 1
         if index < 1 then return 1 end
         if index > size then return size end
         return index
@@ -2499,7 +2493,7 @@ function love.draw()
             gfx.pop()
             gfx.push()
             gfx.setColor(1, 1, 1, 0.5)
-            local original = love.graphics.getLineWidth()
+            local original = gfx.getLineWidth()
             local line_size,_ = translatexy(LINE_SIZE, 0)
             gfx.setLineWidth(line_size)
             gfx.line(
@@ -2508,7 +2502,7 @@ function love.draw()
                     (xpos+MineSide+MaxPieceSize)*TILERATIO*ScreenWidth, (ypos+MineSide+MaxPieceSize)*TILERATIO*ScreenWidth,
                     (xpos-MaxPieceSize)*TILERATIO*ScreenWidth, (ypos+MineSide+MaxPieceSize)*TILERATIO*ScreenWidth,
                     (xpos-MaxPieceSize)*TILERATIO*ScreenWidth, (ypos-MaxPieceSize)*TILERATIO*ScreenWidth)
-            love.graphics.setLineWidth(original)
+            gfx.setLineWidth(original)
             gfx.pop()
         end
         gfx.pop()
@@ -2616,14 +2610,14 @@ function love.draw()
             if State.hoover == i then
                 if button.focus then gfx.setColor(1, 0, 0, 1)
                 else gfx.setColor(1, 1, 1, 1) end
-                love.graphics.draw(State.button_bg_hover, State.button_bg_quad, button.x, button.y, math.rad(0), button.width, button.height, 0, 0)
+                gfx.draw(State.button_bg_hover, State.button_bg_quad, button.x, button.y, math.rad(0), button.width, button.height, 0, 0)
                 gfx.setColor(BUTTONNORMALCOLOR)
                 gfx.rectangle("line", button.x, button.y, button.width, button.height)
                 gfx.print(button.text, button.x+button.width/2.0-width/2.0, button.y+button.height/2.0-height/2.0)
             else
                 if button.focus then gfx.setColor(1, 0, 0, 1)
                 else gfx.setColor(1, 1, 1, 1) end
-                love.graphics.draw(State.button_bg, State.button_bg_quad, button.x, button.y, math.rad(0), button.width, button.height, 0, 0)
+                gfx.draw(State.button_bg, State.button_bg_quad, button.x, button.y, math.rad(0), button.width, button.height, 0, 0)
                 gfx.rectangle("line", button.x, button.y, button.width, button.height)
                 gfx.setColor(BUTTONHOOVERCOLOR)
                 gfx.print(button.text, button.x+button.width/2.0-width/2.0, button.y+button.height/2.0-height/2.0)
