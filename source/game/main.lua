@@ -1452,10 +1452,12 @@ function BuildRoad()
         BuildingRoad = true
         Changers.OldOne = Changers.RoadButton.text
         Changers.RoadButton.text = "Stop building road"
+        Changers.RoadButton.focus = true
     elseif Changers.RoadButton.text == "Stop building road" then
         Changers.RoadButton.text = Changers.OldOne
         ActionOn = false
         BuildingRoad = false
+        Changers.RoadButton.focus = false
     end
 end
 
@@ -1674,6 +1676,9 @@ function MemoryGame:scheduleFlipBack(card1, card2, dt) --, delaySeconds
     self.WaitingTime = dt
 end
 
+function TransferMineResources()
+
+end
 function RefreshState()
     love.window.setMode(ScreenWidth, ScreenHeight, {resizable = false, borderless = true, y=ScreenY, x=ScreenX})
 
@@ -1739,7 +1744,7 @@ function RefreshState()
     local gamebuttonw, gamebuttonh = translatexy(0.115, 0.03)
     local wpadding, hpadding = translatexy(0.13,0.15)
     local _, barheight = translatexy(0.,0.05)
-    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw, height=gamebuttonh, call = backtomain}, {size=2, text="Build Road x"..ROAD_PER_TURN.." per turn", x = 0, y = 2*gamebuttonh+hpadding, width = gamebuttonw*1.337, height=gamebuttonh, call = BuildRoad}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = PrepareTurn}, }
+    Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw/1.1, height=gamebuttonh, call = backtomain}, {size=2, text="Build Road x"..ROAD_PER_TURN.." per turn", x = 0, y = 2*gamebuttonh+hpadding, width = gamebuttonw*1.337, height=gamebuttonh, call = BuildRoad}, {size=2, text="Transfer Resources", x = 0, y = 3*gamebuttonh+hpadding, width = gamebuttonw*1.15, height=gamebuttonh, call = TransferMineResources}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = PrepareTurn}, }
     Labels[6] ={}
     FirstMineButton = Buttons[6][1]
     Changers.RoadButton = Buttons[6][3]
@@ -2609,13 +2614,15 @@ function love.draw()
                 height = SmallFont:getHeight(button.text)
             end
             if State.hoover == i then
-                gfx.setColor(1, 1, 1, 1)
+                if button.focus then gfx.setColor(1, 0, 0, 1)
+                else gfx.setColor(1, 1, 1, 1) end
                 love.graphics.draw(State.button_bg_hover, State.button_bg_quad, button.x, button.y, math.rad(0), button.width, button.height, 0, 0)
                 gfx.setColor(BUTTONNORMALCOLOR)
                 gfx.rectangle("line", button.x, button.y, button.width, button.height)
                 gfx.print(button.text, button.x+button.width/2.0-width/2.0, button.y+button.height/2.0-height/2.0)
             else
-                gfx.setColor(1, 1, 1, 1)
+                if button.focus then gfx.setColor(1, 0, 0, 1)
+                else gfx.setColor(1, 1, 1, 1) end
                 love.graphics.draw(State.button_bg, State.button_bg_quad, button.x, button.y, math.rad(0), button.width, button.height, 0, 0)
                 gfx.rectangle("line", button.x, button.y, button.width, button.height)
                 gfx.setColor(BUTTONHOOVERCOLOR)
