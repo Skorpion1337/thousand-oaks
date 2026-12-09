@@ -1,12 +1,10 @@
----@diagnostic disable: need-check-nil, unnecessary-if, undefined-field, param-type-mismatch, global-in-non-module, inject-field, redundant-parameter, missing-fields, assign-type-mismatch, call-non-callable
-VERSION = "v0.0.1_3" -- remember to change version with every new release
+---@diagnostic disable: need-check-nil, unnecessary-if, undefined-field, param-type-mismatch, global-in-non-module, inject-field
+VERSION = "v0.0.1_3" -- remember to change version with every new release, it formats old data structures, even saves
 IDENT = "thousandoaks" -- remember to change ident if you make a new derivative of the game to avoid same files
 Save = {}
 Save.gamename = "Thousand Oaks: The Mining Empire"
 
 VERSION_FILE = "version"
-
--- luacheck: globals BUTTONHOOVERCOLOR
 
 MINIMUM_SCREEN_SCALE = 25
 SCREENRATIO = 16/9
@@ -599,7 +597,7 @@ local function make_noise_volc(size)
     local scaled_size = math.floor(size / factor)
 
     local weights = {}
-    local total_weight = 0
+    local total_weight
 
     for i = 1, scaled_size do
         local major_range = math.abs(math.cos(i * 0.01))
@@ -935,7 +933,7 @@ local function generate_map()
     end
 
     -- may not be perfect
-    local monster_amount = math.floor(MAX_MONSTERS*count* final_mean2 ^2/MonsterSide^2)
+    local monster_amount = math.floor(MAX_MONSTERS*count* final_mean2 ^2/MonsterSide^2)+0.0
     monster_amount = math.min(MAX_MONSTERS*count, monster_amount)
     monster_amount = calculate_property_ratio("Biodiversity") * monster_amount
 
@@ -983,8 +981,8 @@ local function generate_map()
             local noise_x = math.random(-1, 1)
             local noise_y = math.random(-1, 1)
             -- Calculate final position and clamp it so it never goes out of bounds
-            local posx = math.max(0, math.min(max_limit, base_x + noise_x))
-            local posy = math.max(0, math.min(max_limit, base_y + noise_y))
+            local posx = math.floor(math.max(0, math.min(max_limit, base_x + noise_x)))
+            local posy = math.floor(math.max(0, math.min(max_limit, base_y + noise_y)))
             local monster = {power_level=monster_tile.i, posx=posx, posy=posy, size = MonsterSide}
 
             local list_len = #Save.structures+1
@@ -1674,7 +1672,9 @@ function TransferMineResources()
 
 end
 function RefreshState()
-    love.window.setMode(ScreenWidth, ScreenHeight, {resizable = false, borderless = true, y=ScreenY, x=ScreenX})
+    ---@type any
+    local windowFlags = {resizable = false, borderless = true, y=ScreenY, x=ScreenX}
+    love.window.setMode(ScreenWidth, ScreenHeight, windowFlags)
 
     love.window.setTitle(Save.gamename)
     love.window.setVSync(-1)
@@ -1836,7 +1836,7 @@ end
 local function print_to_debug(text)
     local width, height = translatexy(0, 1)
     gfx.setColor(0.5,0.2,0.1)
-    local height2 = SmallFont:getHeight(text)
+    local height2 = SmallFont:getHeight()
     gfx.rectangle("fill",0,height-height2,SmallFont:getWidth(text), height2)
     gfx.setFont(SmallFont)
     gfx.setColor(1,0,0)
@@ -1902,7 +1902,7 @@ function love.load()
 
     Save.planets = {}
 
-    State = { leaf = 1, old_leaf = 1, dialog_type = nil, dialog_param=nil, dialog_build = nil, hoover = 0, logo = gfx.newImage("graphics/logo.png"), logo2 = gfx.newImage("graphics/logo2.png"), button_bg = nil, button_bg_quad = nil, button_bg_hover = nil, bg_tile = gfx.newImage("graphics/bg_tile.png"), banner = gfx.newImage("graphics/banner.png"), bannerx = gfx.newImage("graphics/red.png"), bannerm = gfx.newImage("graphics/yellow.png"), red_crystal = gfx.newImage("graphics/crystal.png"), helpbg = gfx.newImage("graphics/forest.png"), helppadding = 0, savedhelpprefix=0, xprefix=0, yprefix=0, lovepotion=gfx.newImage("graphics/potion.jpg"), sulphur_mining = gfx.newImage("graphics/sulphur_mining_PD.jpg"), horsehead_nebula = gfx.newImage("graphics/horsehead_PD.jpg"), new_machine = gfx.newImage("graphics/new_machine.png"), star_of_dawn = gfx.newImage("graphics/star_of_dawn.png"), star_of_dawn_scale = 0, aim = gfx.newImage("graphics/aim.png"), heart = gfx.newImage("graphics/heart.png"), MushroomWorker = gfx.newImage("graphics/mushroom_worker.png"), mainmenubgs = {}, mainmenubgslocation = {}, mainmenubgsamount= 10, mainmenurepeat = 10, dialog_width = 0, dialog_height = 0}
+    State = { leaf = 1, old_leaf = 1, dialog_type = nil, dialog_param=nil, dialog_build = nil, hoover = 0, logo = gfx.newImage("graphics/logo.png"), logo2 = gfx.newImage("graphics/logo2.png"), button_bg = nil, button_bg_quad = nil, button_bg_hover = nil, bg_tile = gfx.newImage("graphics/bg_tile.png"), banner = gfx.newImage("graphics/banner.png"), bannerx = gfx.newImage("graphics/red.png"), bannerm = gfx.newImage("graphics/yellow.png"), red_crystal = gfx.newImage("graphics/crystal.png"), helpbg = gfx.newImage("graphics/forest.png"), helppadding = 0.0, savedhelpprefix=0, xprefix=0, yprefix=0, lovepotion=gfx.newImage("graphics/potion.jpg"), sulphur_mining = gfx.newImage("graphics/sulphur_mining_PD.jpg"), horsehead_nebula = gfx.newImage("graphics/horsehead_PD.jpg"), new_machine = gfx.newImage("graphics/new_machine.png"), star_of_dawn = gfx.newImage("graphics/star_of_dawn.png"), star_of_dawn_scale = 0.0, aim = gfx.newImage("graphics/aim.png"), heart = gfx.newImage("graphics/heart.png"), MushroomWorker = gfx.newImage("graphics/mushroom_worker.png"), mainmenubgs = {}, mainmenubgslocation = {}, mainmenubgsamount= 10, mainmenurepeat = 10, dialog_width = 0, dialog_height = 0}
     Timers = {Map=MAPSPEEDSEC, Road=FLASHSEC, RoadFlash = false}
 
     local gradientData = love.image.newImageData(2, 1, 'rgba8', '\200\200\200' .. '\255' .. '\050\050\050' .. '\255')
@@ -1979,6 +1979,7 @@ function love.load()
     MonsterResourceNames = {"meat", "bone", "blood", "leather", "venom"}
     MountainResourceNames =  {"sulphur", "gold", "iron", "copper", "tin", "aluminium", "obsidian", "rune", "zinc", "voidstone", "uranium"}
     AllNames = concatLists(TreeResourceNames, MonsterResourceNames, MountainResourceNames)
+    ---@type table<string, love.Image>
     ResourceIcons = {}
     for i=1, #AllNames do
         ResourceIcons[AllNames[i]] = gfx.newImage("graphics/resources/"..AllNames[i]..".png")
@@ -2109,7 +2110,7 @@ function love.mousereleased(x, y, button, _, _)
             else
                 love.window.minimize()
             end
-        elseif x >= ScreenWidth/2-SmallFont:getWidth(Save.gamename)/2 and x <= ScreenWidth/2 + SmallFont:getWidth(Save.gamename)/2 and y >= math.max(ScreenHeight*BANNERH/2-SmallFont:getHeight(Save.gamename)/2, 0) and y < ScreenHeight*BANNERH/2+SmallFont:getHeight(Save.gamename)/2 then
+        elseif x >= ScreenWidth/2-SmallFont:getWidth(Save.gamename)/2 and x <= ScreenWidth/2 + SmallFont:getWidth(Save.gamename)/2 and y >= math.max(ScreenHeight*BANNERH/2-SmallFont:getHeight()/2, 0) and y < ScreenHeight*BANNERH/2+SmallFont:getHeight()/2 then
             if not ActionOn then
                 ActionOn = true
                 show_dialog("admin_tools")
@@ -2208,13 +2209,13 @@ function love.update(dt)
                 Save.mapy = math.max(1, Save.mapy - 1)
             end
             if love.keyboard.isDown('s') then
-                Save.mapy = math.min(MAP_SIZE - ScreenHeight / (TILERATIO * ScreenHeight) - 1, Save.mapy + 1)
+                Save.mapy = math.floor(math.min(MAP_SIZE - ScreenHeight / (TILERATIO * ScreenHeight) - 1, Save.mapy + 1))
             end
             if love.keyboard.isDown('a') then
                 Save.mapx = math.max(1, Save.mapx - 1)
             end
             if love.keyboard.isDown('d') then
-                Save.mapx = math.min(MAP_SIZE - ScreenWidth / (TILERATIO * ScreenWidth) - 1, Save.mapx + 1)
+                Save.mapx = math.floor(math.min(MAP_SIZE - ScreenWidth / (TILERATIO * ScreenWidth) - 1, Save.mapx + 1))
             end
         end
         if BuildingRoad then
@@ -2282,7 +2283,7 @@ function love.draw()
         gfx.push()
         gfx.setColor(1, 1, 1, 0.33)
         local round, _ = translatexy(0.01,0)
-        gfx.rectangle("fill", 0, ScreenHeight/3, Buttons[2][1].width, ScreenHeight-ScreenHeight/3-SmallFont:getHeight("text"), round, round)
+        gfx.rectangle("fill", 0, ScreenHeight/3, Buttons[2][1].width, ScreenHeight-ScreenHeight/3-SmallFont:getHeight(), round, round)
         gfx.setFont(MiniFont)
         gfx.pop()
         if #Save.planets ~= 0 then
@@ -2446,7 +2447,7 @@ function love.draw()
                     gfx.pop()
                     gfx.push()
                     local xloc = (x-Save.mapx)*TILERATIO*ScreenWidth+MineTile:getWidth()*scale/2-SmallFont:getWidth(Save.structures[mine_loc].name)/2
-                    local yloc = (y-Save.mapy)*TILERATIO*ScreenWidth-SmallFont:getHeight(Save.structures[mine_loc].name)
+                    local yloc = (y-Save.mapy)*TILERATIO*ScreenWidth-SmallFont:getHeight()
                     gfx.setColor(0, 0, 0, 0.8)
                     local pad,_ = translatexy(0.001, 0)
                     gfx.print(Save.structures[mine_loc].name, xloc+pad, yloc+pad)
@@ -2539,8 +2540,8 @@ function love.draw()
         gfx.setFont(SmallFont)
         gfx.setColor(1, 1, 1, 1)
         local xpad2, ypad2 = translatexy(0.05, 0.1)
-        local ystep = SmallFont:getHeight("a")*1.5
-        local fontpad = SmallFont:getHeight("a")*1.5
+        local ystep = SmallFont:getHeight()*1.5
+        local fontpad = SmallFont:getHeight()*1.5
         for material, amount in pairs(mine.resources) do
             gfx.push()
             local tile = ResourceIcons[material]
@@ -2601,11 +2602,11 @@ function love.draw()
             if button.size == 1 then
                 gfx.setFont(BigFont)
                 width = BigFont:getWidth(button.text)
-                height = BigFont:getHeight(button.text)
+                height = BigFont:getHeight()
             elseif button.size == 2 then
                 gfx.setFont(SmallFont)
                 width = SmallFont:getWidth(button.text)
-                height = SmallFont:getHeight(button.text)
+                height = SmallFont:getHeight()
             end
             if State.hoover == i then
                 if button.focus then gfx.setColor(1, 0, 0, 1)
@@ -2657,7 +2658,7 @@ function love.draw()
     gfx.pop()
     gfx.setColor(1,1,1)
     for _ =1, SMALLFONTDRAWS do
-        gfx.print(Save.gamename, ScreenWidth/2.0 - SmallFont:getWidth(Save.gamename)/2.0, theheight/2.0-SmallFont:getHeight(Save.gamename)/2.0)
+        gfx.print(Save.gamename, ScreenWidth/2.0 - SmallFont:getWidth(Save.gamename)/2.0, theheight/2.0-SmallFont:getHeight()/2.0)
     end
 
     print_to_debug(ScreenWidth.."x"..ScreenHeight..", vsync="..love.window.getVSync()..", fps="..love.timer.getFPS()..", mem="..FormatNumber(collectgarbage("count")/1000.0,DECIMALS).."MB, check1="..Check1..", check2="..Check2..", check3="..Check3..", check4="..Check4)
