@@ -1,4 +1,4 @@
----@diagnostic disable: need-check-nil, unnecessary-if, undefined-field, param-type-mismatch, global-in-non-module, inject-field
+---@diagnostic disable: need-check-nil, unnecessary-if, undefined-field, param-type-mismatch, inject-field
 VERSION = "v0.0.1_3" -- remember to change version with every new release, it formats old data structures, even saves
 IDENT = "thousandoaks" -- remember to change ident if you make a new derivative of the game to avoid same files
 Save = {}
@@ -148,6 +148,7 @@ Save.MapGenerated = false
 local ActionOn = false-- actions set this flag so no new action starts !!! !!!
 
 --local fast_func, fast_func2 --declare fast later declared globals here !!! !!!
+local Canvas
 
 Changers = {}
 
@@ -1051,17 +1052,17 @@ local function load_options()
 end
 
 local function open_options_page()
-    local words = split(WindowScaleButton.text, " ")
+    local words = split(SpecialButtons.WindowScaleButton.text, " ")
     words[4] = tostring(DEFSCREENSPACE)
-    WindowScaleButton.text = table.concat(words," ")
+    SpecialButtons.WindowScaleButton.text = table.concat(words," ")
 
-    words = split(WindowXButton.text, " ")
+    words = split(SpecialButtons.WindowXButton.text, " ")
     words[4] = tostring(ScreenX)
-    WindowXButton.text = table.concat(words," ")
+    SpecialButtons.WindowXButton.text = table.concat(words," ")
 
-    words = split(WindowYButton.text, " ")
+    words = split(SpecialButtons.WindowYButton.text, " ")
     words[4] = tostring(ScreenY)
-    WindowYButton.text = table.concat(words," ")
+    SpecialButtons.WindowYButton.text = table.concat(words," ")
 
     change_page(8)
 end
@@ -1332,7 +1333,6 @@ function OpenMine(mine)
     State.ChosenMine = mine
     change_page(9)
 end
-
 
 function PrepareTurn()
     if State.TurnWon then
@@ -1693,7 +1693,7 @@ function RefreshState()
     local newgamebuttonw, newgamebuttonh = translatexy(0.25, 0.07)
     local _, newbuttonstarth = translatexy(0.5, 0.3)
     local _, newgamebuttonpadding = translatexy(0.5, 0.02)
-
+    SpecialButtons = {}
     Buttons = {{}}
     Labels = {{}}
     Buttons[1] = {{size=1, text="Continue", x = ScreenWidth/2.0-newgamebuttonw/2.0, y = newbuttonstarth, width = newgamebuttonw, height=newgamebuttonh, call = continuegame}, {size=1, text="New Game", x = ScreenWidth/2.0-newgamebuttonw/2.0, y = newbuttonstarth+newgamebuttonh+newgamebuttonpadding, width = newgamebuttonw, height=newgamebuttonh, call = newgame},{size=1, text="Save Game", x = ScreenWidth/2.0-newgamebuttonw/2.0, y =  newbuttonstarth+2*newgamebuttonh+2*newgamebuttonpadding, width = newgamebuttonw, height=newgamebuttonh, call = save_game}, {size=1, text="Load Game", x = ScreenWidth/2.0-newgamebuttonw/2.0, y = newbuttonstarth+3*newgamebuttonh+3*newgamebuttonpadding, width = newgamebuttonw, height=newgamebuttonh, call = loadgame}, {size=1, text="Options", x = ScreenWidth/2.0-newgamebuttonw/2.0, y = newbuttonstarth+4*newgamebuttonh+4*newgamebuttonpadding, width = newgamebuttonw, height=newgamebuttonh, call = optionwindow}, {size=1, text="Help", x = ScreenWidth/2.0-newgamebuttonw/2.0, y = newbuttonstarth+5*newgamebuttonh+5*newgamebuttonpadding, width = newgamebuttonw, height=newgamebuttonh, call = helpwindow}, {size=1, text="Quit", x = ScreenWidth/2.0-newgamebuttonw/2.0, y = newbuttonstarth+6*newgamebuttonh+6*newgamebuttonpadding, width = newgamebuttonw, height=newgamebuttonh, call = quitgame}}
@@ -1740,7 +1740,7 @@ function RefreshState()
     local _, barheight = translatexy(0.,0.05)
     Buttons[6] = {{size=2, text="Build First Mine", x = wpadding, y = barheight, width = gamebuttonw, height=gamebuttonh, call = newmine}, {size=2, text="Back to Main", x = 0, y = 1*gamebuttonh+hpadding, width = gamebuttonw/1.1, height=gamebuttonh, call = backtomain}, {size=2, text="Build Road x"..ROAD_PER_TURN.." per turn", x = 0, y = 2*gamebuttonh+hpadding, width = gamebuttonw*1.337, height=gamebuttonh, call = BuildRoad}, {size=2, text="Transfer Resources", x = 0, y = 3*gamebuttonh+hpadding, width = gamebuttonw*1.15, height=gamebuttonh, call = TransferMineResources}, {size=1, text="NEXT TURN", x = ScreenWidth-gamebuttonw*1.337, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw, height=gamebuttonh, call = PrepareTurn}, }
     Labels[6] ={}
-    FirstMineButton = Buttons[6][1]
+    SpecialButtons.FirstMineButton = Buttons[6][1]
     Changers.RoadButton = Buttons[6][3]
 
     State.dialog_width, State.dialog_height = translatexy(0.5, 0.4)
@@ -1757,9 +1757,9 @@ function RefreshState()
     Buttons[8] = { { size=1, text="Cancel", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=menu_cancel_options}, { size=1, text="Save", x = padding2 +1.1* button_width2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=menu_save_options}, { size=1, text="Reset", x = padding2 +2*1.1* button_width2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=menu_reset_options}, { size=2, text="Window Scale Percentage: 50", x = padding2, y = button_height2 *5, width = button_width2 *1.1, height = button_height2 /2, call=menu_change_window_scale}, { size=2, text="Window X Position: 50", x = padding2, y = button_height2 *6.2, width = button_width2 *1.1, height = button_height2 /2, call=menu_change_window_x}, { size=2, text="Window Y Position: 50", x = padding2, y = button_height2 *7.4, width = button_width2 *1.1, height = button_height2 /2, call=menu_change_window_y}}
     Labels[8] = {}
 
-    WindowScaleButton = Buttons[8][4]
-    WindowXButton = Buttons[8][5]
-    WindowYButton = Buttons[8][6]
+    SpecialButtons.WindowScaleButton = Buttons[8][4]
+    SpecialButtons.WindowXButton = Buttons[8][5]
+    SpecialButtons.WindowYButton = Buttons[8][6]
 
     local card_width, _ = translatexy(CARDWIDTHRATIO, 0)
     Buttons[9] = {{size=1, text="Back to Map", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=continuegame}, {size=2, text="Copy Card", x = ScreenWidth/2-card_width, y = ScreenHeight/2, width = card_width, height = button_height2, call=ChangeCard}}
@@ -1767,7 +1767,7 @@ function RefreshState()
 
     Buttons[10] = {{ size=1, text="GO TO NEXT TURN", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2*2, height = button_height2, call=EnterTurn}, {size=1, text="GO BACK TO OLD TURN", x = ScreenWidth-gamebuttonw*3, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw*2.5, height=gamebuttonh, call=continuegame} }
     Labels[10] = {}
-    HideTurnButton = Buttons[10][1]
+    SpecialButtons.HideTurnButton = Buttons[10][1]
 
     if love.filesystem.getInfo(SAVENAMEFILE) == nil then
         local names = {}
@@ -2091,9 +2091,9 @@ function love.mousereleased(x, y, button, _, _)
         if button == 1 and State.hoover > 0 then
             if State.leaf == 3 or State.leaf == 4 then
                 Buttons[State.leaf][State.hoover].call(State.hoover)
-            elseif State.leaf == 6 and Buttons[State.leaf][State.hoover] == FirstMineButton and Save.BuiltFirst then
+            elseif State.leaf == 6 and Buttons[State.leaf][State.hoover] == SpecialButtons.FirstMineButton and Save.BuiltFirst then
                 local _ = 0
-            elseif State.leaf == 10 and Buttons[State.leaf][State.hoover] == HideTurnButton and not State.TurnWon then
+            elseif State.leaf == 10 and Buttons[State.leaf][State.hoover] == SpecialButtons.HideTurnButton and not State.TurnWon then
                 local _ = 0
             else
                 Buttons[State.leaf][State.hoover].call()
@@ -2592,9 +2592,9 @@ function love.draw()
     for i=1,#Buttons[State.leaf] do
         local button = Buttons[State.leaf][i]
         local gothrough = true
-        if button == FirstMineButton and Save.BuiltFirst then
+        if button == SpecialButtons.FirstMineButton and Save.BuiltFirst then
             gothrough  = false
-        elseif button == HideTurnButton and not State.TurnWon then
+        elseif button == SpecialButtons.HideTurnButton and not State.TurnWon then
             gothrough = false
         end
         if gothrough then
