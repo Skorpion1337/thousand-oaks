@@ -597,7 +597,7 @@ local function make_noise_volc(size)
     local scaled_size = math.floor(size / factor)
 
     local weights = {}
-    local total_weight
+    local total_weight = 0.0
 
     for i = 1, scaled_size do
         local major_range = math.abs(math.cos(i * 0.01))
@@ -933,7 +933,7 @@ local function generate_map()
     end
 
     -- may not be perfect
-    local monster_amount = math.floor(MAX_MONSTERS*count* final_mean2 ^2/MonsterSide^2)+0.0
+    local monster_amount = MAX_MONSTERS*count* final_mean2 ^2/MonsterSide^2
     monster_amount = math.min(MAX_MONSTERS*count, monster_amount)
     monster_amount = calculate_property_ratio("Biodiversity") * monster_amount
 
