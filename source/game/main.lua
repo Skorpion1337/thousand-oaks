@@ -2066,6 +2066,8 @@ function love.mousepressed(x, y, _, _, _)
             end
         end
     elseif State.leaf == 10 then
+        ---@class MemoryGame
+        ---@type MemoryGame
         local game = State.MemoryGame
         for i, _ in ipairs(game.cards) do
             if x>=game.x+(i-1)*game.CardRatio*ScreenWidth and x<game.x+(i)*game.CardRatio*ScreenWidth and y >= game.y and y < game.y+game.CardRatio*ScreenWidth then
@@ -2342,6 +2344,7 @@ function love.draw()
         gfx.rectangle("fill", 0, 0, ScreenWidth, ScreenHeight)
         gfx.setColor(1, 1, 1, 1)
         gfx.push()
+        ---@type love.Image
         local imagefile = State.lovepotion
         local scale = ScreenHeight/imagefile:getHeight()
         gfx.scale(scale, scale)
@@ -2352,6 +2355,7 @@ function love.draw()
         gfx.rectangle("fill", 0, 0, ScreenWidth, ScreenHeight)
         gfx.setColor(0.7,0.1,0.1)
         gfx.push()
+        ---@type love.Image
         local rotatefile = State.lovepotion
         local rotatescale = ScreenHeight/rotatefile:getHeight()
         gfx.scale(rotatescale, rotatescale)
@@ -2424,6 +2428,7 @@ function love.draw()
                 if structure ~= nil and structure.connected_monster ~= nil then
                     gfx.push()
                     local monster_tile = Save.structures[structure.connected_monster]
+                    ---@type love.Image
                     local gfx_tile = MonsterTiles[Save.RadiationLevel][monster_tile.power_level].tile
                     local scale = ScreenWidth/gfx_tile:getWidth()*TILERATIO*monster_tile.size
                     gfx.scale(scale, scale)
@@ -2579,6 +2584,7 @@ function love.draw()
             if card.isFlipped or card.isMatched then
                 tile = card.img
             else
+                ---@type love.Image
                 tile = game.bg
             end
             gfx.push()
