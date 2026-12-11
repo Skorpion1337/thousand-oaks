@@ -48,7 +48,7 @@ SAVEFILEAMOUNT = 11
 
 SILO_STORAGE = 150
 ROAD_PER_TURN = 4
-BuiltRoad = 0
+Save.BuiltRoad = 0
 DECIMALS = 2
 
 PLANET_AMOUNT = 20
@@ -699,7 +699,7 @@ local function generate_map()
     for x =-MaxPieceSize, MAP_SIZE do
         Save.roads[x] = {}
     end
-    BuiltRoad = 0
+    Save.BuiltRoad = 0
 
     for x=1, MAP_SIZE do
         Save.map[x] = {}
@@ -1081,7 +1081,8 @@ end
 function ChangeMaterial(mine, material, amount)
     mine.resources[material] = (mine.resources[material] or 0) + amount
     mine.silos.stored = mine.silos.stored + amount
-    if mine.silos.stored < mine.silos.storage then mine.silos.overflow = false end
+    if mine.silos.stored < mine.silos.storage then mine.silos.overflow = false
+    else mine.silos.overflow = true end
 end
 
 local function show_dialog(type, params)
@@ -1137,7 +1138,7 @@ local function show_dialog(type, params)
         if maximum < 0 then maximum = 0 end
         DialogPrompt.text = "Choose the amount of resource to transfer [0-"..FormatNumber(maximum, DECIMALS).."], please.\n"
         if maximum_mine == 2 then
-            DialogPrompt.text = DialogPrompt.text..FormatNumber(maximum, DECIMALS).."is the maximum amount of space left in the destination!"
+            DialogPrompt.text = DialogPrompt.text..FormatNumber(maximum, DECIMALS).." is the maximum amount of space left in the destination!"
         else
             DialogPrompt.text = DialogPrompt.text..FormatNumber(maximum, DECIMALS).." is the amount of material in the origin and fits destination fine."
         end
@@ -1291,7 +1292,7 @@ local function process_dialog()
     elseif State.dialog_type == "transfer_resources_mat" then
         State.DialogBuild[3] = false
         for material, _ in pairs(State.DialogBuild[1].resources) do
-            if DialogEntry.text == material then
+            if string.lower(DialogEntry.text) == material then
                 State.DialogBuild[3] = true
                 State.DialogBuild[4] = material
                 Ignore_return_from_dialog = true
@@ -1306,7 +1307,7 @@ local function process_dialog()
             ChangeMaterial(State.DialogBuild[2], State.DialogBuild[4], amount)
             ChangeMaterial(State.DialogBuild[1], State.DialogBuild[4], -amount)
 
-            love.window.showMessageBox("Resource Transfer Successful", "Moved "..amount.." of "..State.DialogBuild[4].." from "..State.DialogBuild[1].name.." to "..State.DialogBuild[2].name, {"OK"}, "info", true)
+            love.window.showMessageBox("Resource Transfer Successful", "Moved "..FormatNumber(amount, DECIMALS).." of "..State.DialogBuild[4].." from "..State.DialogBuild[1].name.." to "..State.DialogBuild[2].name, {"OK"}, "info", true)
         end
     end
 end
@@ -1434,7 +1435,7 @@ function EnterTurn()
         end
     end
 
-    BuiltRoad = 0
+    Save.BuiltRoad = 0
 
     change_page(6)
 end
@@ -2142,8 +2143,8 @@ function love.mousepressed(x, y, _, _, _)
             if BuildingRoad and State.hoover == 0 then
                 local xpos = Save.mapx+math.floor(mouse_x)
                 local ypos = Save.mapy+math.floor(mouse_y)
-                if BuiltRoad < ROAD_PER_TURN and not Save.roads[xpos][ypos] then
-                    BuiltRoad = BuiltRoad +1
+                if Save.BuiltRoad < ROAD_PER_TURN and not Save.roads[xpos][ypos] then
+                    Save.BuiltRoad = Save.BuiltRoad +1
                     AddRoad(xpos, ypos)
                 end
             end
@@ -2303,6 +2304,10 @@ function love.mousereleased(x, y, button, _, _)
                 elseif #State.DialogBuild == 2 then
                     if State.DialogBuild[1] == State.DialogBuild[2] then
                         love.window.showMessageBox("No Action", "Chose same mine!", {"OK"}, "error", true)
+                        ActionOn = false
+                        Flags.TransferringResources = false
+                    elseif not AreRoadsConnected(Save.roads, State.DialogBuild[1].x,State.DialogBuild[1].y,State.DialogBuild[2].x,State.DialogBuild[2].y) then
+                        love.window.showMessageBox("No Route between Mines", "The mines are not connected by roads, mountains and trees.", {"OK"}, "error", true)
                         ActionOn = false
                         Flags.TransferringResources = false
                     else
