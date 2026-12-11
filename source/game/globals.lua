@@ -121,4 +121,8 @@ MaxResources = nil
 ---@type integer
 MonsterSide = nil
 
--- boolean, integer, number, string, class
+---@class Flags
+---@type Flags
+Flags = nil
+
+-- boolean, integer, number, string, class, custom

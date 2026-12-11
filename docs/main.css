@@ -5,7 +5,7 @@ body {
 }
 
 a:link, a:visited {
-  color: rgb(255, 0, 43);
+  color: rgb(76, 0, 255);
   background-color: transparent;
   text-decoration: none;
 }
@@ -14,9 +14,9 @@ a:link, a:visited {
 
 
 .bigfontbox, .smallfontbox {
-    background-color: #D9B79B;
+    background-color: tomato;
     border: thick inset black;
-    color: black;
+    color: white;
     border-style: dashed;
 }
 

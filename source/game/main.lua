@@ -290,13 +290,15 @@ local function quitmessage()
     end
 end
 
-local function change_page(n, ignore_old_leaf)
-    if ignore_old_leaf == nil then
+local function change_page(n, dialog_on)
+    if not dialog_on then
         State.old_leaf = State.leaf
     else
-        State.dialog_leaf = State.leaf
-        DialogEntry.text = ""
+        if State.leaf ~= 7 then
+            State.dialog_leaf = State.leaf
+        end
     end
+    DialogEntry.text = ""
     State.leaf = n
     State.hoover = 0
     find_hoovered_button(Currentx, Currenty)
@@ -1076,6 +1078,12 @@ local function start_game()
     end
 end
 
+function ChangeMaterial(mine, material, amount)
+    mine.resources[material] = (mine.resources[material] or 0) + amount
+    mine.silos.stored = mine.silos.stored + amount
+    if mine.silos.stored < mine.silos.storage then mine.silos.overflow = false end
+end
+
 local function show_dialog(type, params)
     State.dialog_type = type
     State.dialog_param = params
@@ -1103,6 +1111,37 @@ local function show_dialog(type, params)
                 DialogPrompt.text = DialogPrompt.text.."\n"
             end
         end
+    elseif type == "transfer_resources_mat" then
+        DialogPrompt.text = "Choose the resource in the origin mine to transfer, please.\nAvailable materials: "
+        local total_items = 0
+        for _ in pairs(State.DialogBuild[1].resources) do
+            total_items = total_items+1
+        end
+        if total_items == 0 then
+            DialogPrompt.text = DialogPrompt.text.."none"
+        else
+            local newlines = 0
+            for material, _ in pairs(State.DialogBuild[1].resources) do
+                newlines = newlines +1
+                if newlines%8 == 0 then DialogPrompt.text = DialogPrompt.text.."\n" end
+                DialogPrompt.text = DialogPrompt.text..material..", "
+            end
+        end
+    elseif type == "transfer_resources_amount" then
+        local maximum = State.DialogBuild[2].silos.storage-State.DialogBuild[2].silos.stored
+        local maximum_mine = 2
+        if State.DialogBuild[1].resources[State.DialogBuild[4]] < maximum then
+            maximum = State.DialogBuild[1].resources[State.DialogBuild[4]]
+            maximum_mine = 1
+        end
+        if maximum < 0 then maximum = 0 end
+        DialogPrompt.text = "Choose the amount of resource to transfer [0-"..FormatNumber(maximum, DECIMALS).."], please.\n"
+        if maximum_mine == 2 then
+            DialogPrompt.text = DialogPrompt.text..FormatNumber(maximum, DECIMALS).."is the maximum amount of space left in the destination!"
+        else
+            DialogPrompt.text = DialogPrompt.text..FormatNumber(maximum, DECIMALS).." is the amount of material in the origin and fits destination fine."
+        end
+        State.DialogBuild[6] = maximum
     end
     change_page(7, true)
 end
@@ -1249,17 +1288,48 @@ local function process_dialog()
             State.ChosenMine.card.rank = rank
             State.ChosenMine.card.suit = suit
         end
+    elseif State.dialog_type == "transfer_resources_mat" then
+        State.DialogBuild[3] = false
+        for material, _ in pairs(State.DialogBuild[1].resources) do
+            if DialogEntry.text == material then
+                State.DialogBuild[3] = true
+                State.DialogBuild[4] = material
+                Ignore_return_from_dialog = true
+                break
+            end
+        end
+    elseif State.dialog_type == "transfer_resources_amount" then
+        local amount = tonumber(DialogEntry.text)
+        if amount then
+            if amount < 0 then amount = 0
+            elseif amount > State.DialogBuild[6] then amount = State.DialogBuild[6] end
+            ChangeMaterial(State.DialogBuild[2], State.DialogBuild[4], amount)
+            ChangeMaterial(State.DialogBuild[1], State.DialogBuild[4], -amount)
+
+            love.window.showMessageBox("Resource Transfer Successful", "Moved "..amount.." of "..State.DialogBuild[4].." from "..State.DialogBuild[1].name.." to "..State.DialogBuild[2].name, {"OK"}, "info", true)
+        end
     end
 end
 
+function ClearDialogParams()
+    State.dialog_type = nil
+    State.dialog_param = nil
+    State.DialogBuild = {}
+end
 local function end_dialog(ok_press, cancel_press)
     if not Ignore_return_from_dialog then
         change_page(State.dialog_leaf, true)
     end
     Ignore_return_from_dialog = false
-    if ok_press then -- construct State.dialog_build[#State.dialog_build+1] until do it all from it at the last nest or use the values in it between these calls
-        if State.dialog_type == "first_nest" then
-            show_dialog("second_nest")
+    if ok_press then -- construct State.DialogBuild[#State.DialogBuild+1] until do it all from it at the last nest or use the values in it between these calls
+        if State.dialog_type == "transfer_resources_mat" then
+            if not State.DialogBuild[3] then
+                show_dialog("transfer_resources_mat")
+            else
+                show_dialog("transfer_resources_amount")
+            end
+        else
+            ClearDialogParams()
         end
     elseif cancel_press then
         if State.dialog_type == "build_mine" then
@@ -1269,10 +1339,16 @@ local function end_dialog(ok_press, cancel_press)
             ActionOn = false
         elseif State.dialog_type == "change_card" then
             ActionOn = false
+        elseif State.dialog_type == "transfer_resources_mat" then
+            ActionOn = false
+            Flags.TransferringResources = false
         end
+        ClearDialogParams()
     end
-    State.dialog_type = nil
-    State.dialog_param = nil
+    if State.dialog_type == "transfer_resources_amount" then
+        ActionOn = false
+        Flags.TransferringResources = false
+    end
 end
 
 local function dialog_accept()
@@ -1669,7 +1745,12 @@ function MemoryGame:scheduleFlipBack(card1, card2, dt) --, delaySeconds
 end
 
 function TransferMineResources()
-
+    if not ActionOn then
+        ActionOn = true
+        Flags.TransferringResources = true
+        State.DialogBuild = {}
+        love.window.showMessageBox("Origin Mine", "Select a base to transfer from, please.", {"OK"}, "info", true)
+    end
 end
 function RefreshState()
     ---@type any
@@ -1901,8 +1982,10 @@ function love.load()
     end
 
     Save.planets = {}
+    Flags = {}
+    Flags.TransferringResources = false
 
-    State = { leaf = 1, old_leaf = 1, dialog_type = nil, dialog_param=nil, dialog_build = nil, hoover = 0, logo = gfx.newImage("graphics/logo.png"), logo2 = gfx.newImage("graphics/logo2.png"), button_bg = nil, button_bg_quad = nil, button_bg_hover = nil, bg_tile = gfx.newImage("graphics/bg_tile.png"), banner = gfx.newImage("graphics/banner.png"), bannerx = gfx.newImage("graphics/red.png"), bannerm = gfx.newImage("graphics/yellow.png"), red_crystal = gfx.newImage("graphics/crystal.png"), helpbg = gfx.newImage("graphics/forest.png"), helppadding = 0.0, savedhelpprefix=0, xprefix=0, yprefix=0, lovepotion=gfx.newImage("graphics/potion.jpg"), sulphur_mining = gfx.newImage("graphics/sulphur_mining_PD.jpg"), horsehead_nebula = gfx.newImage("graphics/horsehead_PD.jpg"), new_machine = gfx.newImage("graphics/new_machine.png"), star_of_dawn = gfx.newImage("graphics/star_of_dawn.png"), star_of_dawn_scale = 0.0, aim = gfx.newImage("graphics/aim.png"), heart = gfx.newImage("graphics/heart.png"), MushroomWorker = gfx.newImage("graphics/mushroom_worker.png"), mainmenubgs = {}, mainmenubgslocation = {}, mainmenubgsamount= 10, mainmenurepeat = 10, dialog_width = 0, dialog_height = 0}
+    State = { leaf = 1, old_leaf = 1, dialog_type = nil, dialog_param=nil, DialogBuild = nil, hoover = 0, logo = gfx.newImage("graphics/logo.png"), logo2 = gfx.newImage("graphics/logo2.png"), button_bg = nil, button_bg_quad = nil, button_bg_hover = nil, bg_tile = gfx.newImage("graphics/bg_tile.png"), banner = gfx.newImage("graphics/banner.png"), bannerx = gfx.newImage("graphics/red.png"), bannerm = gfx.newImage("graphics/yellow.png"), red_crystal = gfx.newImage("graphics/crystal.png"), helpbg = gfx.newImage("graphics/forest.png"), helppadding = 0.0, savedhelpprefix=0, xprefix=0, yprefix=0, lovepotion=gfx.newImage("graphics/potion.jpg"), sulphur_mining = gfx.newImage("graphics/sulphur_mining_PD.jpg"), horsehead_nebula = gfx.newImage("graphics/horsehead_PD.jpg"), new_machine = gfx.newImage("graphics/new_machine.png"), star_of_dawn = gfx.newImage("graphics/star_of_dawn.png"), star_of_dawn_scale = 0.0, aim = gfx.newImage("graphics/aim.png"), heart = gfx.newImage("graphics/heart.png"), MushroomWorker = gfx.newImage("graphics/mushroom_worker.png"), mainmenubgs = {}, mainmenubgslocation = {}, mainmenubgsamount= 10, mainmenurepeat = 10, dialog_width = 0, dialog_height = 0}
     Timers = {Map=MAPSPEEDSEC, Road=FLASHSEC, RoadFlash = false}
 
     local gradientData = love.image.newImageData(2, 1, 'rgba8', '\200\200\200' .. '\255' .. '\050\050\050' .. '\255')
@@ -2194,6 +2277,37 @@ function love.mousereleased(x, y, button, _, _)
                     love.window.showMessageBox("Cannot build here", "Obstacle in the way", {"OK"}, "error", true)
                 else
                     show_dialog("build_mine", {x=xpos,y=ypos})
+                end
+            elseif button == 1 and Flags.TransferringResources and State.hoover == 0 then
+                local found
+                if not found then -- luacheck: ignore
+                    for xp=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
+                        for yp=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
+                            if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
+                                Check1 = "through "..math.random(9999999)
+                                State.DialogBuild[#State.DialogBuild+1] = Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]]
+                                if #State.DialogBuild == 1 then
+                                    love.window.showMessageBox("Destination Mine", "Select a base to transfer to, please.", {"OK"}, "info", true)
+                                end
+                                found = true
+                            end
+                            if found then break end
+                        end
+                        if found then break end
+                    end
+                end
+                if not found then
+                    ActionOn = false
+                    Flags.TransferringResources = false
+                    love.window.showMessageBox("No Action", "Did not choose a mine!", {"OK"}, "warning", true)
+                elseif #State.DialogBuild == 2 then
+                    if State.DialogBuild[1] == State.DialogBuild[2] then
+                        love.window.showMessageBox("No Action", "Chose same mine!", {"OK"}, "error", true)
+                        ActionOn = false
+                        Flags.TransferringResources = false
+                    else
+                        show_dialog("transfer_resources_mat")
+                    end
                 end
             end
         end
