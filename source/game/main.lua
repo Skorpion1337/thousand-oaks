@@ -1080,6 +1080,7 @@ end
 
 function ChangeMaterial(mine, material, amount)
     mine.resources[material] = (mine.resources[material] or 0) + amount
+    if mine.resources[material] <= 0 then mine.resources[material] = nil end
     mine.silos.stored = mine.silos.stored + amount
     if mine.silos.stored < mine.silos.storage then mine.silos.overflow = false
     else mine.silos.overflow = true end
