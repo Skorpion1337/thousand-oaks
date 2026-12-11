@@ -1080,7 +1080,7 @@ end
 
 function ChangeMaterial(mine, material, amount)
     mine.resources[material] = (mine.resources[material] or 0) + amount
-    if mine.resources[material] <= 0 then mine.resources[material] = nil end
+    if mine.resources[material] <= 0 and not mine.refresh_resources[material] then mine.resources[material] = nil end
     mine.silos.stored = mine.silos.stored + amount
     if mine.silos.stored < mine.silos.storage then mine.silos.overflow = false
     else mine.silos.overflow = true end
@@ -1116,17 +1116,21 @@ local function show_dialog(type, params)
     elseif type == "transfer_resources_mat" then
         DialogPrompt.text = "Choose the resource in the origin mine to transfer, please.\nAvailable materials: "
         local total_items = 0
-        for _ in pairs(State.DialogBuild[1].resources) do
-            total_items = total_items+1
+        for _, amount in pairs(State.DialogBuild[1].resources) do
+            if amount > 0 then
+                total_items = total_items+1
+            end
         end
         if total_items == 0 then
             DialogPrompt.text = DialogPrompt.text.."none"
         else
             local newlines = 0
-            for material, _ in pairs(State.DialogBuild[1].resources) do
-                newlines = newlines +1
-                if newlines%8 == 0 then DialogPrompt.text = DialogPrompt.text.."\n" end
-                DialogPrompt.text = DialogPrompt.text..material..", "
+            for material, amount in pairs(State.DialogBuild[1].resources) do
+                if amount > 0 then
+                    newlines = newlines +1
+                    if newlines%8 == 0 then DialogPrompt.text = DialogPrompt.text.."\n" end
+                    DialogPrompt.text = DialogPrompt.text..material..", "
+                end
             end
         end
     elseif type == "transfer_resources_amount" then
@@ -1292,8 +1296,8 @@ local function process_dialog()
         end
     elseif State.dialog_type == "transfer_resources_mat" then
         State.DialogBuild[3] = false
-        for material, _ in pairs(State.DialogBuild[1].resources) do
-            if string.lower(DialogEntry.text) == material then
+        for material, amount in pairs(State.DialogBuild[1].resources) do
+            if string.lower(DialogEntry.text) == material and amount > 0 then
                 State.DialogBuild[3] = true
                 State.DialogBuild[4] = material
                 Ignore_return_from_dialog = true
