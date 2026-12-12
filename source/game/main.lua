@@ -1079,11 +1079,18 @@ local function start_game()
 end
 
 function ChangeMaterial(mine, material, amount)
+    if amount > 0 and mine.silos.overflow then return 1 end
+    if (not mine.resources[material] or mine.resources[material] <= 0) and amount <= 0 then return 2 end
     mine.resources[material] = (mine.resources[material] or 0) + amount
+    if mine.resources[material] < 0 then mine.resources[material] = 0 end
     if mine.resources[material] <= 0 and not mine.refresh_resources[material] then mine.resources[material] = nil end
     mine.silos.stored = mine.silos.stored + amount
+    if mine.silos.stored < 0 then mine.silos.stored = 0 end
     if mine.silos.stored < mine.silos.storage then mine.silos.overflow = false
     else mine.silos.overflow = true end
+    if mine.silos.overflow then return 1
+    elseif mine.silos.stored == 0 then return 2
+    else return 0 end
 end
 
 local function show_dialog(type, params)
@@ -1430,12 +1437,8 @@ function EnterTurn()
         for i=1, #Save.mines do
             local mine = Save.mines[i]
             for material, amount in pairs(mine.refresh_resources) do
-                if mine.silos.stored >= mine.silos.storage then
-                    mine.silos.overflow = true
-                    break
-                end
-                mine.resources[material] = mine.resources[material] + amount
-                mine.silos.stored = mine.silos.stored + amount
+                local check_overflow = ChangeMaterial(mine, material, amount)
+                if check_overflow == 1 then break end
             end
         end
     end
