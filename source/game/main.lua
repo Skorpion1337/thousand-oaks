@@ -1081,7 +1081,6 @@ end
 -- 0 normal operation, 1 overflow, 2 underflow, 3 withdrawing too much so ignored USE THREE
 function ChangeMaterial(mine, material, amount)
     if amount > 0 and mine.silos.overflow then return 1 end
-    if (not mine.resources[material] or mine.resources[material] <= 0) and amount < 0 then return 3 end
     if amount < 0 and (not mine.resources[material] or mine.resources[material] < -amount) then return 3 end
     mine.resources[material] = (mine.resources[material] or 0) + amount
     if mine.resources[material] <= 0 and not mine.refresh_resources[material] then mine.resources[material] = nil end
@@ -1089,7 +1088,7 @@ function ChangeMaterial(mine, material, amount)
     if mine.silos.stored < mine.silos.storage then mine.silos.overflow = false
     else mine.silos.overflow = true end
     if mine.silos.overflow then return 1
-    elseif mine.silos.stored == 0 then return 2
+    elseif mine.silos.stored <= 0 then return 2
     else return 0 end
 end
 
