@@ -3,7 +3,8 @@ return {
         enableReindex = true,
 
         library = {
-            "C:/Users/Silversnake/Documents/GitHub/thousand-oaks/source/game/globals.lua"
+            "./globals.lua"
         }
     }
 }
+-- You may need to set absolute path into library!
