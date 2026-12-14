@@ -2,4 +2,6 @@
 /compiled/
 /package/
 /source/game.love
+
 /source/game/.idea/
+/source/game/.emmyrc.lua
