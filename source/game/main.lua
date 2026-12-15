@@ -1079,9 +1079,8 @@ local function start_game()
 end
 
 -- 0: normal operation
--- 1: overflow so not deposited
--- 2: underflow so not withdrawn
-
+-- 1: overflow (no changes made)
+-- 2: underflow (no changes made)  USE THESE
 function ExchangeBetweenBases(fromMine, toMine, material, amount)
     -- Step 1: Try to remove material from the source base
     local res1 = ChangeMaterial(fromMine, material, -amount)
@@ -1145,6 +1144,8 @@ local function show_dialog(type, params)
                 DialogPrompt.text = DialogPrompt.text.."\n"
             end
         end
+    elseif type == "change_mine_name" then
+        DialogPrompt.text = "Rename "..State.ChosenMine.name..", please."
     elseif type == "transfer_resources_mat" then
         DialogPrompt.text = "Choose the resource in the origin mine to transfer, please.\nAvailable materials: "
         local total_items = 0
@@ -1325,6 +1326,10 @@ local function process_dialog()
         if found_card then
             State.ChosenMine.card.rank = rank
             State.ChosenMine.card.suit = suit
+        end
+    elseif State.dialog_type == "change_mine_name" then
+        if DialogEntry.text ~= "" then
+            State.ChosenMine.name = DialogEntry.text
         end
     elseif State.dialog_type == "transfer_resources_mat" then
         State.DialogBuild[3] = false
@@ -1791,6 +1796,10 @@ function TransferMineResources()
         love.window.showMessageBox("Origin Mine", "Select a base to transfer from, please.", {"OK"}, "info", true)
     end
 end
+
+function ChangeMineName()
+    show_dialog("change_mine_name")
+end
 function RefreshState()
     ---@type any
     local windowFlags = {resizable = false, borderless = true, y=ScreenY, x=ScreenX}
@@ -1882,7 +1891,7 @@ function RefreshState()
     SpecialButtons.WindowYButton = Buttons[8][6]
 
     local card_width, _ = translatexy(CARDWIDTHRATIO, 0)
-    Buttons[9] = {{size=1, text="Back to Map", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=continuegame}, {size=2, text="Copy Card", x = ScreenWidth/2-card_width, y = ScreenHeight/2, width = card_width, height = button_height2, call=ChangeCard}}
+    Buttons[9] = {{size=1, text="Back to Map", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=continuegame}, {size=2, text="Copy Card", x = ScreenWidth/2-card_width, y = ScreenHeight/2, width = card_width, height = button_height2, call=ChangeCard}, {size=2, text="Change Mine Name", x = ScreenWidth/1.337, y = ScreenHeight/9, width = card_width, height = button_height2, call=ChangeMineName}}
     Labels[9] = {}
 
     Buttons[10] = {{ size=1, text="GO TO NEXT TURN", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2*2, height = button_height2, call=EnterTurn}, {size=1, text="GO BACK TO OLD TURN", x = ScreenWidth-gamebuttonw*3, y = ScreenHeight-gamebuttonh*1.337, width = gamebuttonw*2.5, height=gamebuttonh, call=continuegame} }
