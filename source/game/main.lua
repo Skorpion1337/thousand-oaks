@@ -1078,18 +1078,19 @@ local function start_game()
     end
 end
 
--- 0 normal operation, 1 overflow, 2 underflow, 3 withdrawing too much so ignored USE THREE
+-- 0 normal operation, 1 overflow so not deposited, 2 underflow so not withdrawn USE THESE
 function ChangeMaterial(mine, material, amount)
     if amount > 0 and mine.silos.overflow then return 1 end
-    if amount < 0 and (not mine.resources[material] or mine.resources[material] < -amount) then return 3 end
+    if amount < 0 and (not mine.resources[material] or mine.resources[material] < -amount) then return 2 end
+
     mine.resources[material] = (mine.resources[material] or 0) + amount
     if mine.resources[material] <= 0 and not mine.refresh_resources[material] then mine.resources[material] = nil end
+
     mine.silos.stored = mine.silos.stored + amount
     if mine.silos.stored < mine.silos.storage then mine.silos.overflow = false
     else mine.silos.overflow = true end
-    if mine.silos.overflow then return 1
-    elseif mine.silos.stored <= 0 then return 2
-    else return 0 end
+
+    return 0
 end
 
 local function show_dialog(type, params)

@@ -1,7 +1,8 @@
-# Compiled source
+# Build output
 /compiled/
 /package/
 /source/game.love
 
+# IDE files
 /source/game/.idea/
 /source/game/.emmyrc.lua
