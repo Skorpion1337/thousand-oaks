@@ -1078,6 +1078,31 @@ local function start_game()
     end
 end
 
+-- 0: normal operation
+-- 1: overflow so not deposited
+-- 2: underflow so not withdrawn
+
+function ExchangeBetweenBases(fromMine, toMine, material, amount)
+    -- Step 1: Try to remove material from the source base
+    local res1 = ChangeMaterial(fromMine, material, -amount)
+    if res1 ~= 0 then
+        -- Source base had an underflow (not enough resources) or other error
+        return res1
+    end
+
+    -- Step 2: Try to add the material to the target base
+    local res2 = ChangeMaterial(toMine, material, amount)
+    if res2 ~= 0 then
+        -- Target base hit an overflow!
+        -- Rollback: give the material back to the source base.
+        ChangeMaterial(fromMine, material, amount)
+        return res2 -- Returns 1 (overflow)
+    end
+
+    -- Transfer completed successfully between both bases
+    return 0
+end
+
 -- 0 normal operation, 1 overflow so not deposited, 2 underflow so not withdrawn USE THESE
 function ChangeMaterial(mine, material, amount)
     if amount > 0 and mine.silos.overflow then return 1 end
@@ -1316,10 +1341,15 @@ local function process_dialog()
         if amount then
             if amount < 0 then amount = 0
             elseif amount > State.DialogBuild[6] then amount = State.DialogBuild[6] end
-            ChangeMaterial(State.DialogBuild[2], State.DialogBuild[4], amount)
-            ChangeMaterial(State.DialogBuild[1], State.DialogBuild[4], -amount)
 
-            love.window.showMessageBox("Resource Transfer Successful", "Moved "..FormatNumber(amount, DECIMALS).." of "..State.DialogBuild[4].." from "..State.DialogBuild[1].name.." to "..State.DialogBuild[2].name, {"OK"}, "info", true)
+            local result = ExchangeBetweenBases(State.DialogBuild[1], State.DialogBuild[2], State.DialogBuild[4], amount)
+            if result == 1 then
+                love.window.showMessageBox("No Action", "No action because "..State.DialogBuild[2].name.." would overflow", {"OK"}, "info", true)
+            elseif result == 2 then
+                love.window.showMessageBox("No Action", "No action because "..State.DialogBuild[1].name.." would underflow", {"OK"}, "info", true)
+            else
+                love.window.showMessageBox("Resource Transfer Successful", "Moved "..FormatNumber(amount, DECIMALS).." of "..State.DialogBuild[4].." from "..State.DialogBuild[1].name.." to "..State.DialogBuild[2].name, {"OK"}, "info", true)
+            end
         end
     end
 end
