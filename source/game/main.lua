@@ -1,6 +1,6 @@
 ---@diagnostic disable: need-check-nil, unnecessary-if, undefined-field, param-type-mismatch, inject-field
 VERSION = "v0.0.1_3" -- remember to change version with every new release, it formats old data structures, even saves
-IDENT = "thousandoaks" -- remember to change ident if you make a new derivative of the game to avoid same files
+IDENT = "thousandoakz" -- remember to change ident if you make a new derivative of the game to avoid same files, be careful because appdata IDENT is formatted every new version
 Save = {}
 Save.gamename = "Thousand Oaks: The Mining Empire"
 
@@ -165,6 +165,8 @@ local gfx = love.graphics
 local randomgen = love.math.newRandomGenerator()
 randomgen:setSeed(os.time())
 math.randomseed(os.time())
+
+Currentx, Currenty = 0, 0
 
 function SaveData(file, data)
     local compressed = love.data.compress("string", COMPRESSION, binser.serialize(data), COMPRESSION_LEVEL)
@@ -1708,14 +1710,14 @@ end
 
 function MemoryGame:handleCardClick(index)
     if not ActionOn or PlayingMemoryGame then
-        ActionOn = true
-        PlayingMemoryGame = true
         local card = self.cards[index]
-
         -- Ignore click if board is locked, card is already matched, or card is already flipped
         if self.isLocked or card.isMatched or card.isFlipped then
             return
         end
+
+        ActionOn = true
+        PlayingMemoryGame = true
 
         -- Flip the card
         card.isFlipped = true
@@ -2388,13 +2390,14 @@ function love.update(dt)
                 Save.mapy = math.max(1, Save.mapy - 1)
             end
             if love.keyboard.isDown('s') then
-                Save.mapy = math.floor(math.min(MAP_SIZE - ScreenHeight / (TILERATIO * ScreenHeight) - 1, Save.mapy + 1))
+                local visible_rows = (1 / TILERATIO) / SCREENRATIO
+                Save.mapy = math.floor(math.min(MAP_SIZE - visible_rows - 1, Save.mapy + 1))
             end
             if love.keyboard.isDown('a') then
                 Save.mapx = math.max(1, Save.mapx - 1)
             end
             if love.keyboard.isDown('d') then
-                Save.mapx = math.floor(math.min(MAP_SIZE - ScreenWidth / (TILERATIO * ScreenWidth) - 1, Save.mapx + 1))
+                Save.mapx = math.floor(math.min(MAP_SIZE - 1 / (TILERATIO) - 1, Save.mapx + 1))
             end
         end
         if BuildingRoad then

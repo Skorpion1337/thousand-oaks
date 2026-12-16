@@ -333,19 +333,8 @@ local function newbinser()
         end
     end
 
-    types["function"] = function(x, visited, accum)
-        if visited[x] then
-            accum[#accum + 1] = "\208"
-            accum[#accum + 1] = number_to_str(visited[x])
-        else
-            if check_custom_type(x, visited, accum) then return end
-            visited[x] = visited[NEXT]
-            visited[NEXT] =  visited[NEXT] + 1
-            local str = dump(x)
-            accum[#accum + 1] = "\210"
-            accum[#accum + 1] = number_to_str(#str)
-            accum[#accum + 1] = str
-        end
+    types["function"] = function()
+        error("Cannot serialize functions.")
     end
 
     types.cdata = function(x, visited, accum)
@@ -418,29 +407,9 @@ local function newbinser()
             local ref, nextindex = number_from_str(str, index + 1)
             return visited[ref], nextindex
         elseif t == 209 then
-            local count
-            local name, nextindex = deserialize_value(str, index + 1, visited)
-            count, nextindex = number_from_str(str, nextindex)
-            local args = {}
-            for i = 1, count do
-                local oldindex = nextindex
-                args[i], nextindex = deserialize_value(str, nextindex, visited)
-                if nextindex == oldindex then error("Expected more bytes of input.") end
-            end
-            if not name or not deserializers[name] then
-                error(("Cannot deserialize class '%s'"):format(tostring(name)))
-            end
-            local ret = deserializers[name](unpack(args))
-            visited[#visited + 1] = ret
-            return ret, nextindex
+            error("Custom deserialization is disabled for security.")
         elseif t == 210 then
-            local length, dataindex = number_from_str(str, index + 1)
-            local nextindex = dataindex + length
-            if not (length >= 0) then error("Bad string length") end
-            if #str < nextindex - 1 then error("Expected more bytes of string") end
-            local ret = loadstring(sub(str, dataindex, nextindex - 1))
-            visited[#visited + 1] = ret
-            return ret, nextindex
+            error("Deserialization of functions is disabled for security.")
         elseif t == 211 then
             local resname, nextindex = deserialize_value(str, index + 1, visited)
             if resname == nil then error("Got nil resource name") end
@@ -473,17 +442,7 @@ local function newbinser()
     end
 
     local function serialize_to_file(path, mode, ...)
-        local file, err = io.open(path, mode)
-        assert(file, err)
-        local visited = {[NEXT] = 1, [CTORSTACK] = {}}
-        local accum = make_file_writer(file)
-        for i = 1, select("#", ...) do
-            local x = select(i, ...)
-            types[type(x)](x, visited, accum)
-        end
-        -- flush the writer
-        file:flush()
-        file:close()
+        local _ = 0 --DISABLED
     end
 
     local function writeFile(path, ...)
@@ -541,11 +500,7 @@ local function newbinser()
     end
 
     local function readFile(path)
-        local file, err = io.open(path, "rb")
-        assert(file, err)
-        local str = file:read("*all")
-        file:close()
-        return deserialize(str)
+        local _ = 0 --DISABLED
     end
 
     -- Resources
@@ -740,11 +695,6 @@ local function newbinser()
         readFile = readFile,
         writeFile = writeFile,
         appendFile = appendFile,
-        register = register,
-        unregister = unregister,
-        registerResource = registerResource,
-        unregisterResource = unregisterResource,
-        registerClass = registerClass,
 
         newbinser = newbinser
     }
