@@ -1987,6 +1987,12 @@ function clearSaveDirectory()
 
     local saveDir = love.filesystem.getSaveDirectory()
 
+    local identity = love.filesystem.getIdentity()
+    local directoryName = saveDir:match("([^/\\]+)$")
+    if directoryName ~= identity then
+        error("Save directory path does not match game identity.")
+    end
+
     local function recursivelyDelete(item)
     -- Immediately skip items that live inside the packed .exe rather than the save folder
         if love.filesystem.getRealDirectory(item) ~= saveDir then
@@ -1995,6 +2001,11 @@ function clearSaveDirectory()
 
         local info = love.filesystem.getInfo(item)
         if not info then return end
+
+        if info.type == "symlink" then
+            love.filesystem.remove(item)
+            return
+        end
 
         if info.type == "directory" then
             for _, child in ipairs(love.filesystem.getDirectoryItems(item)) do
