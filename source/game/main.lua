@@ -13,7 +13,6 @@ TILERATIO = 32/1920
 MINIFONT = 0.0095
 SMALLFONT = 0.0125
 BIGFONT = 0.02
-BANNERH = 0.045
 NORMAL_SIZE_AT_PX = 1689.6
 LINE_SIZE = 0.005
 
@@ -691,6 +690,7 @@ end
 
 local function generate_map()
     Save.gamename = get_planet_name()
+    love.window.setTitle(Save.gamename)
 
     Save.mapx = MAP_SIZE/2
     Save.mapy = MAP_SIZE/2
@@ -1022,13 +1022,10 @@ end
 local function reset_options()
     DEFSCREENSPACE = 88
     set_screen_dimension()
-    local x, y = love.window.getDesktopDimensions()
-    ScreenX = (x-ScreenWidth)/2
-    ScreenY = (y-ScreenHeight)/2
 end
 
 local function save_options()
-    SaveData(OPTIONSFILE, tostring(DEFSCREENSPACE)..DELIMITER..tostring(ScreenX)..DELIMITER..tostring(ScreenY))
+    SaveData(OPTIONSFILE, DEFSCREENSPACE..DELIMITER.." ")
 end
 
 local function load_option_values()
@@ -1036,8 +1033,6 @@ local function load_option_values()
     contents = split(contents, DELIMITER)
     DEFSCREENSPACE = tonumber(contents[1])
     set_screen_dimension()
-    ScreenX = tonumber(contents[2])
-    ScreenY = tonumber(contents[3])
 end
 
 local function set_options()
@@ -1059,14 +1054,6 @@ local function open_options_page()
     local words = split(SpecialButtons.WindowScaleButton.text, " ")
     words[4] = tostring(DEFSCREENSPACE)
     SpecialButtons.WindowScaleButton.text = table.concat(words," ")
-
-    words = split(SpecialButtons.WindowXButton.text, " ")
-    words[4] = tostring(ScreenX)
-    SpecialButtons.WindowXButton.text = table.concat(words," ")
-
-    words = split(SpecialButtons.WindowYButton.text, " ")
-    words[4] = tostring(ScreenY)
-    SpecialButtons.WindowYButton.text = table.concat(words," ")
 
     change_page(8)
 end
@@ -1201,37 +1188,6 @@ local function process_dialog()
             DEFSCREENSPACE = number
 
             set_screen_dimension()
-            local x, y = love.window.getDesktopDimensions()
-            if x-ScreenWidth < ScreenX then
-                ScreenX = x-ScreenWidth
-            end
-            if y-ScreenHeight < ScreenY then
-                ScreenY = y-ScreenHeight
-            end
-            Refresh_options_window()
-        end
-    elseif State.dialog_type == "change_window_x" then
-        local number = tonumber(DialogEntry.text)
-        if type(number) == "number" then
-            local x, _ = love.window.getDesktopDimensions()
-            if number < 0 then
-                number = 0
-            elseif number > x-ScreenWidth then
-                number = x-ScreenWidth
-            end
-            ScreenX = number
-            Refresh_options_window()
-        end
-    elseif State.dialog_type == "change_window_y" then
-        local number = tonumber(DialogEntry.text)
-        if type(number) == "number" then
-            local _, y = love.window.getDesktopDimensions()
-            if number < 0 then
-                number = 0
-            elseif number > y-ScreenHeight then
-                number = y-ScreenHeight
-            end
-            ScreenY = number
             Refresh_options_window()
         end
     elseif State.dialog_type == "build_mine" then
@@ -1436,14 +1392,6 @@ end
 
 local function menu_change_window_scale()
     show_dialog("change_window_scale")
-end
-
-local function menu_change_window_x()
-    show_dialog("change_window_x")
-end
-
-local function menu_change_window_y()
-    show_dialog("change_window_y")
 end
 
 local function save_file(i)
@@ -1804,7 +1752,7 @@ function ChangeMineName()
 end
 function RefreshState()
     ---@type any
-    local windowFlags = {resizable = false, borderless = true, y=ScreenY, x=ScreenX}
+    local windowFlags = {resizable = false, borderless = false, centered=true}
     love.window.setMode(ScreenWidth, ScreenHeight, windowFlags)
 
     love.window.setTitle(Save.gamename)
@@ -1885,7 +1833,7 @@ function RefreshState()
 
     local button_width2, button_height2 = translatexy(0.2, 0.1)
     local padding2, _ = translatexy(0.077, 0)
-    Buttons[8] = { { size=1, text="Cancel", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=menu_cancel_options}, { size=1, text="Save", x = padding2 +1.1* button_width2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=menu_save_options}, { size=1, text="Reset", x = padding2 +2*1.1* button_width2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=menu_reset_options}, { size=2, text="Window Scale Percentage: 50", x = padding2, y = button_height2 *5, width = button_width2 *1.1, height = button_height2 /2, call=menu_change_window_scale}, { size=2, text="Window X Position: 50", x = padding2, y = button_height2 *6.2, width = button_width2 *1.1, height = button_height2 /2, call=menu_change_window_x}, { size=2, text="Window Y Position: 50", x = padding2, y = button_height2 *7.4, width = button_width2 *1.1, height = button_height2 /2, call=menu_change_window_y}}
+    Buttons[8] = { { size=1, text="Cancel", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=menu_cancel_options}, { size=1, text="Save", x = padding2 +1.1* button_width2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=menu_save_options}, { size=1, text="Reset", x = padding2 +2*1.1* button_width2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=menu_reset_options}, { size=2, text="Window Scale Percentage: 50", x = padding2, y = button_height2 *5, width = button_width2 *1.1, height = button_height2 /2, call=menu_change_window_scale},}
     Labels[8] = {}
 
     SpecialButtons.WindowScaleButton = Buttons[8][4]
@@ -1978,7 +1926,7 @@ end
 
 function love.mousemoved(x, y, _, _, _)
     find_hoovered_button(x, y)
-    Currentx, Currenty = x,y
+    Currentx, Currenty = math.floor(x),math.floor(y)
 end
 
 function clearSaveDirectory()
@@ -2243,23 +2191,6 @@ function love.mousereleased(x, y, button, _, _)
                 local _ = 0
             else
                 Buttons[State.leaf][State.hoover].call()
-            end
-        elseif x > ScreenWidth-ScreenHeight*BANNERH and x < ScreenWidth and y > 0 and y < ScreenHeight*BANNERH then
-            if State.hoover == -2 then
-                State.hoover = 0
-            else
-                quitmessage()
-            end
-        elseif x > ScreenWidth-2*ScreenHeight*BANNERH and x < ScreenWidth-ScreenHeight*BANNERH and y > 0 and y < ScreenHeight*BANNERH then
-            if State.hoover == -2 then
-                State.hoover = 0
-            else
-                love.window.minimize()
-            end
-        elseif x >= ScreenWidth/2-SmallFont:getWidth(Save.gamename)/2 and x <= ScreenWidth/2 + SmallFont:getWidth(Save.gamename)/2 and y >= math.max(ScreenHeight*BANNERH/2-SmallFont:getHeight()/2, 0) and y < ScreenHeight*BANNERH/2+SmallFont:getHeight()/2 then
-            if not ActionOn then
-                ActionOn = true
-                show_dialog("admin_tools")
             end
         elseif State.leaf == 6 then
             if button == 1 then
@@ -2823,28 +2754,6 @@ function love.draw()
         end
         gfx.setColor(label.color)
         gfx.print(label.text, label.x, label.y)
-    end
-
-    --first after custom leaves is banner
-    gfx.setFont(SmallFont)
-    gfx.setColor(1, 1, 1, 1)
-    gfx.push()
-    local theheight = ScreenHeight*BANNERH
-    local scale = theheight/State.banner:getHeight()
-    gfx.scale(scale, scale)
-    for i=0,ScreenWidth/scale/(State.banner:getWidth()) do
-        gfx.draw(State.banner, i*State.banner:getWidth(), 0)
-    end
-    gfx.pop()
-    gfx.push()
-    scale = theheight/State.bannerx:getHeight()
-    gfx.scale(scale, scale)
-    gfx.draw(State.bannerx, ScreenWidth/scale-State.bannerx:getWidth(), 0)
-    gfx.draw(State.bannerm, ScreenWidth/scale-2*State.bannerm:getWidth(), 0)
-    gfx.pop()
-    gfx.setColor(1,1,1)
-    for _ =1, SMALLFONTDRAWS do
-        gfx.print(Save.gamename, ScreenWidth/2.0 - SmallFont:getWidth(Save.gamename)/2.0, theheight/2.0-SmallFont:getHeight()/2.0)
     end
 
     print_to_debug(ScreenWidth.."x"..ScreenHeight..", vsync="..love.window.getVSync()..", fps="..love.timer.getFPS()..", mem="..FormatNumber(collectgarbage("count")/1000.0,DECIMALS).."MB, check1="..Check1..", check2="..Check2..", check3="..Check3..", check4="..Check4)
