@@ -275,8 +275,9 @@ local function generate_refresh_resources(mine)
                         local monster = Save.structures[structure.connected_monster]
                         local monster_tile =  MonsterTiles[Save.RadiationLevel][monster.power_level]
                         for material, amount in pairs(monster_tile.resources) do
-                            mine.refresh_resources[material] = (mine.refresh_resources[material] or 0) + amount*MaxResources
-                            mine.log = mine.log..monster_tile.name.." gave "..amount*MaxResources.." "..material.."\n"
+                            local rounded = round_to(amount*MaxResources)
+                            mine.refresh_resources[material] = (mine.refresh_resources[material] or 0) + rounded
+                            mine.log = mine.log..monster_tile.name.." gave "..rounded.." "..material.."\n"
                         end
                     end
                 end
