@@ -681,20 +681,14 @@ local function newbinser()
 
     return {
         VERSION = "0.0-8",
-        -- aliases
+
         s = serialize,
         d = deserialize,
         dn = deserializeN,
-        r = readFile,
-        w = writeFile,
-        a = appendFile,
 
         serialize = serialize,
         deserialize = deserialize,
         deserializeN = deserializeN,
-        readFile = readFile,
-        writeFile = writeFile,
-        appendFile = appendFile,
 
         newbinser = newbinser
     }

@@ -333,6 +333,7 @@ local function load_n(n)
             if Save.map ~= nil then
                 Save.MapGenerated = true
                 Save.Loaded = true
+                love.window.setTitle(Save.gamename)
                 continuegame()
             else
                 change_page(2)
@@ -1113,14 +1114,6 @@ local function show_dialog(type, params)
         DialogPrompt.text = "Give the save name, please."
     elseif type == "change_window_scale" then
         DialogPrompt.text = "Give the window scale percentage from the screen ["..MINIMUM_SCREEN_SCALE.."-100], please."
-    elseif type == "change_window_x" then
-        local x, _ = love.window.getDesktopDimensions()
-        local max_val = x-ScreenWidth
-        DialogPrompt.text = "Give the window X position on the screen [0-".. max_val .."], please."
-    elseif type == "change_window_y" then
-        local _, y = love.window.getDesktopDimensions()
-        local max_val = y-ScreenHeight
-        DialogPrompt.text = "Give the window Y position on the screen [0-".. max_val .."], please."
     elseif type == "admin_tools" then
         DialogPrompt.text = "Give an admin command, please."
     elseif type == "build_mine" then
@@ -1323,6 +1316,7 @@ function ClearDialogParams()
     State.DialogBuild = {}
 end
 local function end_dialog(ok_press, cancel_press)
+    local dialog_end = State.dialog_type
     if not Ignore_return_from_dialog then
         change_page(State.dialog_leaf, true)
     end
@@ -1351,7 +1345,7 @@ local function end_dialog(ok_press, cancel_press)
         end
         ClearDialogParams()
     end
-    if State.dialog_type == "transfer_resources_amount" then
+    if dialog_end == "transfer_resources_amount" then
         ActionOn = false
         Flags.TransferringResources = false
     end
@@ -1435,8 +1429,11 @@ end
 
 function FormatNumber(num, decimalplaces)
     local str = string.format("%."..decimalplaces.."f", num)
-    -- strip trailing zeros, then strip the decimal point if nothing follows it
-    return (str:gsub("0+$", ""):gsub("%.$", ""))
+    -- Only strip trailing zeros if a decimal point actually exists in the string
+    if str:find("%.") then
+        str = str:gsub("0+$", ""):gsub("%.$", "")
+    end
+    return str
 end
 
 -- Function to check if two roads are connected
@@ -1752,7 +1749,7 @@ function ChangeMineName()
 end
 function RefreshState()
     ---@type any
-    local windowFlags = {resizable = false, borderless = false, centered=true}
+    local windowFlags = {resizable = false, borderless = false, centered = false}
     love.window.setMode(ScreenWidth, ScreenHeight, windowFlags)
 
     love.window.setTitle(Save.gamename)
