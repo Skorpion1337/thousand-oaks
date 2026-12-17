@@ -267,8 +267,9 @@ local function generate_refresh_resources(mine)
                 if structure.x+structure.size <= mine.x+mine.size+MaxPieceSize
                     and structure.y+structure.size <= mine.y+mine.size+MaxPieceSize then
                     for material, amount in pairs(structure.refresh_resources) do
-                        mine.refresh_resources[material] = (mine.refresh_resources[material] or 0) + amount
-                        mine.log = mine.log..structure.name.." gave "..FormatNumber(amount,DECIMALS).." "..material.."\n"
+                        local rounded = round_to(amount)
+                        mine.refresh_resources[material] = (mine.refresh_resources[material] or 0) + rounded
+                        mine.log = mine.log..structure.name.." gave "..FormatNumber(rounded,DECIMALS).." "..material.."\n"
                     end
                     if structure.connected_monster then
                         local monster = Save.structures[structure.connected_monster]
@@ -2398,8 +2399,8 @@ function love.draw()
         local padding, my = translatexy(0.007, 0.166)
         local scalex = ScreenWidth*0.55/State.logo:getWidth()
         gfx.scale(scalex, scalex)
-        gfx.draw(State.logo, ScreenWidth/scalex/2-State.logo:getWidth()/2,my/scalex-State.logo:getHeight()/2)
-        gfx.draw(State.logo2, ScreenWidth/scalex/2-State.logo2:getWidth()/2,my/scalex-State.logo2:getHeight()/2+State.logo:getHeight()+padding/scalex)
+        gfx.draw(State.logo, ScreenWidth/scalex/2-State.logo:getWidth()/2,my/scalex-State.logo:getHeight())
+        gfx.draw(State.logo2, ScreenWidth/scalex/2-State.logo2:getWidth()/2,my/scalex-State.logo2:getHeight()+State.logo:getHeight()+padding/scalex)
         gfx.pop()
     elseif State.leaf == 2 then
         gfx.push()
