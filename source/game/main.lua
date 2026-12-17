@@ -1093,15 +1093,23 @@ function ExchangeBetweenBases(fromMine, toMine, material, amount)
     return 0
 end
 
+local function round2(val)
+    if val >= 0 then
+        return math.floor(val * 100 + 0.5) / 100
+    else
+        return math.ceil(val * 100 - 0.5) / 100
+    end
+end
 -- 0 normal operation, 1 overflow so not deposited, 2 underflow so not withdrawn USE THESE
 function ChangeMaterial(mine, material, amount)
+    amount = round2(amount)
     if amount > 0 and mine.silos.overflow then return 1 end
     if amount < 0 and (not mine.resources[material] or mine.resources[material] < -amount) then return 2 end
 
-    mine.resources[material] = (mine.resources[material] or 0) + amount
+    mine.resources[material] = round2((mine.resources[material] or 0) + amount)
     if mine.resources[material] <= 0 and not mine.refresh_resources[material] then mine.resources[material] = nil end
 
-    mine.silos.stored = mine.silos.stored + amount
+    mine.silos.stored = round2(mine.silos.stored + amount)
     if mine.silos.stored < mine.silos.storage then mine.silos.overflow = false
     else mine.silos.overflow = true end
 
@@ -1267,7 +1275,7 @@ local function process_dialog()
         local suit
         if #vars >= 3 and vars[2] == "of" then
             rank = tonumber(vars[1])
-            suit = vars[3]
+            suit = string.lower(vars[3])
         end
         local found_card = false
         for i=1, #Save.CardInventory do
@@ -1307,6 +1315,8 @@ local function process_dialog()
             else
                 love.window.showMessageBox("Resource Transfer Successful", "Moved "..FormatNumber(amount, DECIMALS).." of "..State.DialogBuild[4].." from "..State.DialogBuild[1].name.." to "..State.DialogBuild[2].name, {"OK"}, "info", true)
             end
+        else
+            love.window.showMessageBox("No Action", "No action because input is not a number", {"OK"}, "info", true)
         end
     end
 end
