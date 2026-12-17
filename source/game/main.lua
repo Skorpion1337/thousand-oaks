@@ -1093,7 +1093,7 @@ function ExchangeBetweenBases(fromMine, toMine, material, amount)
     return 0
 end
 
-local function round_to(val, decimals)
+function round_to(val, decimals)
     local places = math.floor(decimals or DECIMALS or 2)
     if places < 0 then places = 0 end
     if places > 6 then places = 6 end
