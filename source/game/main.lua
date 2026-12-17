@@ -343,7 +343,8 @@ local function load_n(n)
 end
 
 local function set_screen_dimension()
-    local x, y = love.window.getDesktopDimensions()
+    local _, _, displayIndex = love.window.getPosition()
+    local x, y = love.window.getDesktopDimensions(displayIndex)
     ScreenWidth, ScreenHeight = x*DEFSCREENSPACE/100, x/SCREENRATIO*DEFSCREENSPACE/100
 
     if ScreenHeight > y*DEFSCREENSPACE/100 then
@@ -1748,8 +1749,9 @@ function ChangeMineName()
     show_dialog("change_mine_name")
 end
 function RefreshState()
+    local _, _, displayIndex = love.window.getPosition()
     ---@type any
-    local windowFlags = {resizable = false, borderless = false, centered = false}
+    local windowFlags = {resizable = false, borderless = false, centered = false, display = displayIndex}
     love.window.setMode(ScreenWidth, ScreenHeight, windowFlags)
 
     love.window.setTitle(Save.gamename)
