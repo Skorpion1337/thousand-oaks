@@ -1093,23 +1093,28 @@ function ExchangeBetweenBases(fromMine, toMine, material, amount)
     return 0
 end
 
-local function round2(val)
+local function round_to(val, decimals)
+    local places = math.floor(decimals or DECIMALS or 2)
+    if places < 0 then places = 0 end
+    if places > 6 then places = 6 end
+
+    local scale = 10 ^ places
     if val >= 0 then
-        return math.floor(val * 100 + 0.5) / 100
+        return math.floor(val * scale + 0.5) / scale
     else
-        return math.ceil(val * 100 - 0.5) / 100
+        return math.ceil(val * scale - 0.5) / scale
     end
 end
 -- 0 normal operation, 1 overflow so not deposited, 2 underflow so not withdrawn USE THESE
 function ChangeMaterial(mine, material, amount)
-    amount = round2(amount)
+    amount = round_to(amount)
     if amount > 0 and mine.silos.overflow then return 1 end
     if amount < 0 and (not mine.resources[material] or mine.resources[material] < -amount) then return 2 end
 
-    mine.resources[material] = round2((mine.resources[material] or 0) + amount)
+    mine.resources[material] = round_to((mine.resources[material] or 0) + amount)
     if mine.resources[material] <= 0 and not mine.refresh_resources[material] then mine.resources[material] = nil end
 
-    mine.silos.stored = round2(mine.silos.stored + amount)
+    mine.silos.stored = round_to(mine.silos.stored + amount)
     if mine.silos.stored < mine.silos.storage then mine.silos.overflow = false
     else mine.silos.overflow = true end
 
