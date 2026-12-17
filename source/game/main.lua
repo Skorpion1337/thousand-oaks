@@ -1110,6 +1110,7 @@ function ChangeMaterial(mine, material, amount)
     amount = round_to(amount)
     if amount > 0 and mine.silos.overflow then return 1 end
     if amount < 0 and (not mine.resources[material] or mine.resources[material] < -amount) then return 2 end
+    if amount == 0 then return 0 end
 
     mine.resources[material] = round_to((mine.resources[material] or 0) + amount)
     if mine.resources[material] <= 0 and not mine.refresh_resources[material] then mine.resources[material] = nil end
@@ -1940,7 +1941,7 @@ end
 
 function love.mousemoved(x, y, _, _, _)
     find_hoovered_button(x, y)
-    Currentx, Currenty = math.floor(x),math.floor(y)
+    Currentx, Currenty = x, y
 end
 
 function clearSaveDirectory()

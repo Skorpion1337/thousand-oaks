@@ -64,10 +64,10 @@ DialogEntry = nil
 ---@type DialogPrompt
 DialogPrompt = nil
 
----@type integer
+---@type number
 Currentx = nil
 
----@type integer
+---@type number
 Currenty = nil
 
 ---@class State
