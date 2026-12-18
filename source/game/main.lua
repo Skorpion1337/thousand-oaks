@@ -693,9 +693,16 @@ local function generate_lake(start_x, start_y, width,height,limit,visited,tile_n
 end
 
 local function generate_map()
+    local planets = Save.planets
+    local planet_choice = Save.PlanetChoice
+    local planets_generated = Save.PlanetsGenerated
+    Save = {}
+    Save.planets = planets
+    Save.PlanetChoice = planet_choice
+    Save.PlanetsGenerated = planets_generated
+
     Save.gamename = get_planet_name()
     love.window.setTitle(Save.gamename)
-
     Save.mapx = MAP_SIZE/2
     Save.mapy = MAP_SIZE/2
 
@@ -1005,6 +1012,7 @@ local function generate_map()
     Save.BuildingMine = false
     Save.mine_locations = {}
     Save.mines = {}
+    -- mine locations in Save.mine_locations -> Save.structures, and Save.mines.
 
     Save.CardInventory = {}
     local _, suit, rank = CardDeck:getRandomCard()
