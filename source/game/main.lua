@@ -998,12 +998,13 @@ local function generate_map()
             Save.structures[list_len] = monster
         end
 
-    until created_monsters > monster_amount
+    until created_monsters >= monster_amount
 
     Save.TemperatureLevel = property_level("Temperature")
     Save.BuiltFirst = false
     Save.BuildingMine = false
     Save.mine_locations = {}
+    Save.mines = {}
 
     Save.CardInventory = {}
     local _, suit, rank = CardDeck:getRandomCard()
