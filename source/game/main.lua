@@ -1961,18 +1961,19 @@ function clearSaveDirectory()
     end
 
     local function recursivelyDelete(item)
-    -- Immediately skip items that live inside the packed .exe rather than the save folder
+        -- 1. Detect symlinks first so we never recurse into a linked directory
+        if love.filesystem.getInfo(item, "symlink") then
+            love.filesystem.remove(item)
+            return
+        end
+
+        -- 2. Skip items not backed directly by the save directory
         if love.filesystem.getRealDirectory(item) ~= saveDir then
             return
         end
 
         local info = love.filesystem.getInfo(item)
         if not info then return end
-
-        if info.type == "symlink" then
-            love.filesystem.remove(item)
-            return
-        end
 
         if info.type == "directory" then
             for _, child in ipairs(love.filesystem.getDirectoryItems(item)) do
