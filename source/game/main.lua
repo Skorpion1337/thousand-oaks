@@ -1954,8 +1954,13 @@ function clearSaveDirectory()
 
     local saveDir = love.filesystem.getSaveDirectory()
 
-    local identity = love.filesystem.getIdentity()
-    local directoryName = saveDir:match("([^/\\]+)$")
+    local identity = IDENT
+    if type(identity) ~= "string" or identity == "" then
+        error("IDENT must be a non-empty string before clearing the save directory.")
+    end
+
+    local normalizedSaveDir = saveDir:gsub("[/\\]+$", "")
+    local directoryName = normalizedSaveDir:match("([^/\\]+)$")
     if directoryName ~= identity then
         error("Save directory path does not match game identity.")
     end
