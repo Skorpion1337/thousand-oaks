@@ -374,34 +374,47 @@ local function newbinser()
             local substr = sub(str, dataindex, nextindex - 1)
             visited[#visited + 1] = substr
             return substr, nextindex
-        elseif t == 207 or t == 213 then
-            local mt, count, nextindex
+        elseif t == 207 then
             local ret = {}
             visited[#visited + 1] = ret
-            nextindex = index + 1
-            if t == 213 then
-                mt, nextindex = deserialize_value(str, nextindex, visited)
-                if type(mt) ~= "table" then error("Expected table metatable") end
-            end
-            count, nextindex = number_from_str(str, nextindex)
+
+            local count, nextindex = number_from_str(str, index + 1)
+
             for i = 1, count do
                 local oldindex = nextindex
                 ret[i], nextindex = deserialize_value(str, nextindex, visited)
-                if nextindex == oldindex then error("Expected more bytes of input.") end
+
+                if nextindex == oldindex then
+                    error("Expected more bytes of input.")
+                end
             end
+
             count, nextindex = number_from_str(str, nextindex)
+
             for i = 1, count do
                 local k, v
                 local oldindex = nextindex
+
                 k, nextindex = deserialize_value(str, nextindex, visited)
-                if nextindex == oldindex then error("Expected more bytes of input.") end
+
+                if nextindex == oldindex then
+                    error("Expected more bytes of input.")
+                end
+
                 oldindex = nextindex
                 v, nextindex = deserialize_value(str, nextindex, visited)
-                if nextindex == oldindex then error("Expected more bytes of input.") end
-                if k == nil then error("Can't have nil table keys") end
+
+                if nextindex == oldindex then
+                    error("Expected more bytes of input.")
+                end
+
+                if k == nil then
+                    error("Can't have nil table keys")
+                end
+
                 ret[k] = v
             end
-            if mt then setmetatable(ret, mt) end
+
             return ret, nextindex
         elseif t == 208 then
             local ref, nextindex = number_from_str(str, index + 1)

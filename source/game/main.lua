@@ -2220,8 +2220,8 @@ function love.mousereleased(x, y, button, _, _)
                         if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
                             OpenMine(Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]])
                             found = true
+                            break
                         end
-                        if found then break end
                     end
                     if found then break end
                 end
