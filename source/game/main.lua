@@ -19,8 +19,8 @@ LINE_SIZE = 0.005
 --remember to fix sizes to current map size eg. CURRENT_MAP_SIZE(200)/MAP_SIZE
 MAX_WATER = 0.80
 MAP_SIZE = 300
-MAX_LAKE_SIZE = 0.1*200/MAP_SIZE
-MIN_LAKE_SIZE = 0.2*200/MAP_SIZE
+MIN_LAKE_SIZE = 0.1*200/MAP_SIZE
+MAX_LAKE_SIZE = 0.2*200/MAP_SIZE
 MAPSPEEDSEC = 0.01
 FLASHSEC = 0.25
 MAX_VOLCANO = 0.04
@@ -708,7 +708,6 @@ local function generate_map()
     Save.BuiltRoad = 0
 
     for x=1, MAP_SIZE do
-        Save.map[x] = {}
         for y=1, MAP_SIZE do
             Save.map[get_index(x, y, MAP_SIZE)] = ground_tiles[math.random(#ground_tiles)]
         end
@@ -1854,8 +1853,6 @@ function RefreshState()
     Labels[8] = {}
 
     SpecialButtons.WindowScaleButton = Buttons[8][4]
-    SpecialButtons.WindowXButton = Buttons[8][5]
-    SpecialButtons.WindowYButton = Buttons[8][6]
 
     local card_width, _ = translatexy(CARDWIDTHRATIO, 0)
     Buttons[9] = {{size=1, text="Back to Map", x = padding2, y = ScreenHeight- button_height2 *1.5, width = button_width2, height = button_height2, call=continuegame}, {size=2, text="Copy Card", x = ScreenWidth/2-card_width, y = ScreenHeight/2, width = card_width, height = button_height2, call=ChangeCard}, {size=2, text="Change Mine Name", x = ScreenWidth/1.337, y = ScreenHeight/9, width = card_width, height = button_height2, call=ChangeMineName}}
@@ -2217,21 +2214,16 @@ function love.mousereleased(x, y, button, _, _)
             end
         elseif State.leaf == 6 then
             if button == 1 then
-                local found
-                if not found then -- luacheck: ignore
-                    for xp=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
-                        for yp=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
-                            if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
-                                OpenMine(Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]])
-                                found = true
-                            end
-                            if found then break end
+                local found = false
+                for xp=Save.mapx+math.floor(mouse_x-MineSide+1), Save.mapx+math.floor(mouse_x) do
+                    for yp=Save.mapy+math.floor(mouse_y-MineSide+1), Save.mapy+math.floor(mouse_y) do
+                        if Save.mine_locations[get_index(xp,yp,MAP_SIZE)] then
+                            OpenMine(Save.structures[Save.mine_locations[get_index(xp,yp,MAP_SIZE)]])
+                            found = true
                         end
                         if found then break end
                     end
-                end
-                if not found then
-                    local _ = 0
+                    if found then break end
                 end
             end
         end
