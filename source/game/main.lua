@@ -600,6 +600,53 @@ local function mean_value(list_of_values)
 end
 
 
+function DeepCopy(orig, seen)
+    if type(orig) ~= "table" then
+        return orig
+    end
+
+    seen = seen or {}
+
+    if seen[orig] ~= nil then
+        return seen[orig]
+    end
+
+    local copy = {}
+    seen[orig] = copy
+
+    for k, v in pairs(orig) do
+        copy[DeepCopy(k, seen)] = DeepCopy(v, seen)
+    end
+
+    return copy
+end
+
+function DeepCopyWithMeta(orig, seen)
+    if type(orig) ~= "table" then
+        return orig
+    end
+
+    seen = seen or {}
+    if seen[orig] ~= nil then
+        return seen[orig]
+    end
+
+    local copy = {}
+    seen[orig] = copy
+
+    for k, v in pairs(orig) do
+        copy[DeepCopyWithMeta(k, seen)] = DeepCopyWithMeta(v, seen)
+    end
+
+    local mt = debug and debug.getmetatable and debug.getmetatable(orig) or getmetatable(orig)
+    if type(mt) == "table" then
+        -- Use setmetatable(copy, mt) instead if metatables should be shared (e.g. classes).
+        pcall(setmetatable, copy, DeepCopyWithMeta(mt, seen))
+    end
+
+    return copy
+end
+
 local function make_noise_volc(size)
     local factor = 3
     local scaled_size = math.floor(size / factor)
@@ -693,7 +740,7 @@ local function generate_lake(start_x, start_y, width,height,limit,visited,tile_n
 end
 
 
-function ClearTableWithKeep(clear_table, keep)
+function ClearTableWithKeep(clear_table, keep) --{"random", "notall.all"} works
     local preserved = {}
 
     for _, path in ipairs(keep) do
