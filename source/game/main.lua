@@ -692,40 +692,65 @@ local function generate_lake(start_x, start_y, width,height,limit,visited,tile_n
     return limit, visited, false
 end
 
-function ClearTableWithKeep(clear_table,keep) --{"random", "notall.all"} works
+
+function ClearTableWithKeep(clear_table, keep)
     local preserved = {}
+
     for _, path in ipairs(keep) do
-        local value = clear_table
-        for key in path:gmatch("[^.]+") do
-            if type(value) ~= "table" then
-                value = nil
-                break
+        if type(path) == "string" then
+            local keys = {}
+            for key in path:gmatch("[^.]+") do
+                keys[#keys + 1] = key
             end
-            value = value[key]
+
+            if #keys > 0 then
+                local value = clear_table
+
+                for _, key in ipairs(keys) do
+                    if type(value) ~= "table" then
+                        value = nil
+                        break
+                    end
+                    value = value[key]
+                end
+
+                if value ~= nil then
+                    preserved[#preserved + 1] = {
+                        keys = keys,
+                        value = value
+                    }
+                end
+            end
         end
-        preserved[path] = value
     end
 
     for key in pairs(clear_table) do
         clear_table[key] = nil
     end
 
-    for path, value in pairs(preserved) do
+    for _, entry in ipairs(preserved) do
         local current = clear_table
-        local keys = {}
-        for key in path:gmatch("[^.]+") do
-            table.insert(keys, key)
-        end
-        for i = 1, #keys - 1 do
-            local key = keys[i]
+        local valid = true
+
+        for i = 1, #entry.keys - 1 do
+            local key = entry.keys[i]
+
             if current[key] == nil then
                 current[key] = {}
+            elseif type(current[key]) ~= "table" then
+                valid = false
+                break
             end
+
             current = current[key]
         end
-        current[keys[#keys]] = value
+
+        if valid then
+            current[entry.keys[#entry.keys]] = entry.value
+        end
     end
 end
+
 
 local function generate_map()
     -- list what you want to keep
