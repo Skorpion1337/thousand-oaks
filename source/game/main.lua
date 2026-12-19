@@ -692,14 +692,42 @@ local function generate_lake(start_x, start_y, width,height,limit,visited,tile_n
     return limit, visited, false
 end
 
+function ClearTableWithKeep(clear_table,keep) --{"random", "notall.all"} works
+    local preserved = {}
+    for _, path in ipairs(keep) do
+        local value = clear_table
+        for key in path:gmatch("[^.]+") do
+            if type(value) ~= "table" then
+                value = nil
+                break
+            end
+            value = value[key]
+        end
+        preserved[path] = value
+    end
+
+    for key in pairs(clear_table) do
+        clear_table[key] = nil
+    end
+
+    for path, value in pairs(preserved) do
+        local current = clear_table
+        local keys = {}
+        for key in path:gmatch("[^.]+") do
+            table.insert(keys, key)
+        end
+        for i = 1, #keys - 1 do
+            local key = keys[i]
+            current[key] = current[key] or {}
+            current = current[key]
+        end
+        current[keys[#keys]] = value
+    end
+end
+
 local function generate_map()
-    local planets = Save.planets
-    local planet_choice = Save.PlanetChoice
-    local planets_generated = Save.PlanetsGenerated
-    Save = {}
-    Save.planets = planets
-    Save.PlanetChoice = planet_choice
-    Save.PlanetsGenerated = planets_generated
+    -- list what you want to keep
+    ClearTableWithKeep(Save, {"planets", "PlanetChoice", "PlanetsGenerated"})
 
     Save.gamename = get_planet_name()
     love.window.setTitle(Save.gamename)
