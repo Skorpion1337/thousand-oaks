@@ -747,6 +747,10 @@ local function normalize_keep_path(path)
             if key == nil then
                 return nil
             end
+            -- Reject NaN table keys
+            if type(key) == "number" and key ~= key then
+                return nil
+            end
             keys[i] = key
         end
         return #keys > 0 and keys or nil
