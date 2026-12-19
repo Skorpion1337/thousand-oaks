@@ -739,65 +739,98 @@ local function generate_lake(start_x, start_y, width,height,limit,visited,tile_n
     return limit, visited, false
 end
 
+local function normalize_keep_path(path)
+    if type(path) == "table" then
+        local keys = {}
+        for i = 1, #path do
+            local key = path[i]
+            if key == nil then
+                return nil
+            end
+            keys[i] = key
+        end
+        return #keys > 0 and keys or nil
+    end
 
-function ClearTableWithKeep(clear_table, keep) --{"random", "notall.all"} works
+    if type(path) == "string" then
+        local keys = {}
+        for key in path:gmatch("[^.]+") do
+            keys[#keys + 1] = key
+        end
+        return #keys > 0 and keys or nil
+    end
+
+    return nil
+end
+
+--[[ClearTableWithKeep(state, {
+    --    "random",                 -- shorthand for { "random" }
+    --    "notall.all",             -- shorthand for { "notall", "all" }
+    --    { "notall.all" },         -- literal key containing a dot
+    --    { "users", 1, "name" },   -- nested path with an integer key
+    --})]]--
+
+function ClearTableWithKeep(clear_table, keep)
+    if type(clear_table) ~= "table" then
+        return
+    end
+
+    keep = keep or {}
     local preserved = {}
 
     for _, path in ipairs(keep) do
-        if type(path) == "string" then
-            local keys = {}
-            for key in path:gmatch("[^.]+") do
-                keys[#keys + 1] = key
+        local keys = normalize_keep_path(path)
+        if keys then
+            local value = clear_table
+
+            for _, key in ipairs(keys) do
+                if type(value) ~= "table" then
+                    value = nil
+                    break
+                end
+
+                value = rawget(value, key)
             end
 
-            if #keys > 0 then
-                local value = clear_table
-
-                for _, key in ipairs(keys) do
-                    if type(value) ~= "table" then
-                        value = nil
-                        break
-                    end
-                    value = value[key]
-                end
-
-                if value ~= nil then
-                    preserved[#preserved + 1] = {
-                        keys = keys,
-                        value = value
-                    }
-                end
+            if value ~= nil then
+                preserved[#preserved + 1] = {
+                    keys = keys,
+                    value = value,
+                }
             end
         end
     end
 
-    for key in pairs(clear_table) do
-        clear_table[key] = nil
+    -- Clear top-level keys
+    for key in next, clear_table do
+        rawset(clear_table, key, nil)
     end
 
+    -- Restore preserved values
     for _, entry in ipairs(preserved) do
         local current = clear_table
         local valid = true
 
         for i = 1, #entry.keys - 1 do
             local key = entry.keys[i]
+            local child = rawget(current, key)
 
-            if current[key] == nil then
-                current[key] = {}
-            elseif type(current[key]) ~= "table" then
+            if child == nil then
+                child = {}
+                rawset(current, key, child)
+            elseif type(child) ~= "table" then
                 valid = false
                 break
             end
 
-            current = current[key]
+            current = child
         end
 
         if valid then
-            current[entry.keys[#entry.keys]] = entry.value
+            rawset(current, entry.keys[#entry.keys], entry.value)
         end
     end
 end
-
 
 local function generate_map()
     -- list what you want to keep
