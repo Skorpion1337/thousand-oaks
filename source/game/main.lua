@@ -1457,6 +1457,8 @@ local function process_dialog()
             end
         end
     elseif State.dialog_type == "transfer_resources_amount" then
+        ActionOn = false
+        Flags.TransferringResources = false
         local amount = tonumber(DialogEntry.text)
         if amount then
             if amount < 0 then amount = 0
@@ -1482,7 +1484,6 @@ function ClearDialogParams()
     State.DialogBuild = {}
 end
 local function end_dialog(ok_press, cancel_press)
-    local dialog_end = State.dialog_type
     if not Ignore_return_from_dialog then
         change_page(State.dialog_leaf, true)
     end
@@ -1505,15 +1506,11 @@ local function end_dialog(ok_press, cancel_press)
             ActionOn = false
         elseif State.dialog_type == "change_card" then
             ActionOn = false
-        elseif State.dialog_type == "transfer_resources_mat" then
+        elseif State.dialog_type == "transfer_resources_mat" or State.dialog_type == "transfer_resources_amount" then
             ActionOn = false
             Flags.TransferringResources = false
         end
         ClearDialogParams()
-    end
-    if dialog_end == "transfer_resources_amount" then
-        ActionOn = false
-        Flags.TransferringResources = false
     end
 end
 
@@ -1720,10 +1717,10 @@ function CardDeck:init()
         local row = suitRows[suit]
         for rank = self.MIN_RANK, self.MAX_RANK do
         -- Map your 2-14 rank system to columns 1-13 in your sprite sheet
-        -- If Ace (14) is at column 13, and 2-13 are columns 1-12:
+        -- Ace (14) is at column 1
             local col
             if rank == 14 then
-                col = 1 -- Ace maps to column 13
+                col = 1 -- Ace maps to column 1
             else
                 col = rank
             end

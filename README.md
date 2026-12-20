@@ -16,6 +16,6 @@ The GPLv3 license includes a strong "NO WARRANTY" clause and a "LIMITATION OF LI
 <a href="https://www.flaticon.com/free-icons/natural-disaster" title="Natural disaster icons">Natural disaster icons created by surang - Flaticon</a><br>
 <a href="https://www.flaticon.com/free-icons/mine" title="mine icons">Mine icons created by Magnific - Flaticon</a>
 
-![Screenshot](docs/screenshot1.jpg)
 ![Screenshot](docs/screenshot2.jpg)
+![Screenshot](docs/screenshot3.jpg)
 
